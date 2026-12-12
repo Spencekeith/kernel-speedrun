@@ -1,0 +1,22 @@
+{
+  "name": "kernel-gauntlet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A level-by-level walk through Kernel's product. Personal project, not affiliated with Kernel.",
+  "type": "module",
+  "scripts": {
+    "level": "tsx",
+    "typecheck": "tsc"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@onkernel/sdk": "^0.156.0",
+    "dotenv": "^18.0.10",
+    "playwright-core": "^1.66.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
