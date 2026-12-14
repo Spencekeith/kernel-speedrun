@@ -11,7 +11,7 @@ export function client(): Kernel {
 }
 
 export interface SessionOpts {
-  level: string; // "1-1": used as a tag on the session and in the replay file name
+  level: string; // "browsers": used as a tag on the session and in the replay file name
   headless?: boolean; // no display: cheaper, but no live view
   replay?: boolean; // record the session as an MP4
   timeoutSeconds?: number; // Kernel deletes the browser after this long with nothing connected
