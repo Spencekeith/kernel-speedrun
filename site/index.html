@@ -104,10 +104,9 @@
 <script>
 // ---- Data. Later this is generated from each level's README. ----
 const REPO = 'https://github.com/Spencekeith/kernel-gauntlet';
-const TRIAGE = 'https://github.com/Spencekeith/kernel-triage';
 const DOCS = 'https://www.kernel.sh/docs/';
 // Where each level's code lives: a folder in this repo, or a full URL. Levels with no entry show no link.
-const CODE = { A1: 'toolbox/browsers', A10: 'toolbox/browsers', C1: TRIAGE };
+const CODE = { A1: 'toolbox/browsers', A10: 'toolbox/browsers', C1: 'use-cases/plg/signup-triage' };
 // Levels you can play: the challenge page at /c/<slug>, and the script that clears it.
 const PLAY = { A1: { slug: 'browsers', run: 'toolbox/browsers/run.ts' } };
 const WORLDS = {
@@ -163,7 +162,7 @@ const LEVELS = [
 
   // PLG GTM
   ['C1', 'Signup triage', 'Signup triage', 'Research each new signup\'s company from its website and draft the first reply.', 'core', .2, .82,
-    { uses: ['A10','A2','A11','A18'], note: 'Built: kernel-triage.' }],
+    { uses: ['A10','A2','A11','A18'], note: 'Built: use-cases/plg/signup-triage.' }],
   ['C2', 'Pricing watch', 'Competitor pricing watch', 'Check competitors\' pricing pages every week, as seen from different countries.', 'extra', .45, .82, { uses: ['A4','A15','A2'] }],
   ['C3', 'Signup QA', 'Signup flow QA', 'Run through your own signup and onboarding after every deploy, and keep the recording.', 'extra', .74, .66, { uses: ['A10','A18','A15','A22'] }],
   ['C4', 'Changelogs', 'Competitor changelog digest', 'Read competitors\' changelogs and docs each week and summarize what changed.', 'extra', .88, .34, { uses: ['A10','A15','A20'] }],

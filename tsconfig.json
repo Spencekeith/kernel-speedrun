@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["lib", "toolbox", "use-cases"]
+  "include": ["lib", "toolbox"]
 }

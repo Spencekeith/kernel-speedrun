@@ -29,7 +29,7 @@ In the order of Kernel's docs.
 | Customer | Use cases |
 |---|---|
 | RCM: revenue cycle teams and payer portals | Claim status checks, eligibility checks, remittance downloads, prior authorization, denial appeals |
-| PLG GTM: growth teams at software companies | Signup triage ([kernel-triage](https://github.com/Spencekeith/kernel-triage)), competitor pricing watch, signup flow QA, competitor changelog digest |
+| PLG GTM: growth teams at software companies | Signup triage ([use-cases/plg/signup-triage](use-cases/plg/signup-triage)), competitor pricing watch, signup flow QA, competitor changelog digest |
 | Agentic commerce: teams building shopping agents | Find and buy one item, reorder supplies, buy when the price drops, a store built for agents, what did it buy |
 
 ## Run something
@@ -45,9 +45,8 @@ npx tsx toolbox/browsers/run.ts
 ## Layout
 
 - `toolbox/<feature>/`: `run.ts`, plus a README with what it is, how it works and when I'd skip it
-- `use-cases/<customer>/<use case>/`: the same shape, for each use case
-- `lib/kernel.ts`: the shared client, one browser session, and its recording
-- `mocks/`: mock portals for the logged-in use cases
+- `use-cases/<customer>/<use case>/`: a complete project for each use case, with its own `package.json`, `.env.example`, README and any mocks it needs. Copy the folder anywhere and it still runs. `npm install` at the root installs them all.
+- `lib/kernel.ts`: the shared client, one browser session, and its recording (toolbox only; use cases don't import it)
 - `site/`: the map
 - `replays/`: recordings, not committed
 
