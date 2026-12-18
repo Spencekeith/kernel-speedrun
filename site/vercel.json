@@ -1,3 +1,7 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/mock-portal/sign-in", "destination": "/api/mock-portal" },
+    { "source": "/mock-portal/claims", "destination": "/api/mock-portal" }
+  ]
 }
