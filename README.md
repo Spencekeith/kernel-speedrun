@@ -17,7 +17,7 @@ Each one shows what one part of Kernel can do, in a short script you can read in
 | [Logins](building-blocks/logins) | Profiles, vaults, managed auth | Built |
 | [Computer controls](building-blocks/computer-controls) | Computer controls, browser REPL | Built |
 | [Live view and replays](building-blocks/live-view) | Live view, replays | Built |
-| Telemetry and reports | Telemetry, agent reports | Planned |
+| [Telemetry and reports](building-blocks/telemetry) | Telemetry, agent reports | Built |
 | Browser pools | Browser pools | Planned |
 | Apps | Apps, file I/O, API key scopes | Planned |
 | MCP server and Eve | MCP server, Eve extension | Planned |
