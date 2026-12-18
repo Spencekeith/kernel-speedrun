@@ -20,7 +20,7 @@ Each one shows what one part of Kernel can do, in a short script you can read in
 | [Telemetry and reports](building-blocks/telemetry) | Telemetry, agent reports | Built |
 | [Browser pools](building-blocks/browser-pools) | Browser pools | Built |
 | [Apps](building-blocks/apps) | Apps, file I/O, API key scopes | Built |
-| MCP server and Eve | MCP server, Eve extension | Planned |
+| [MCP server and Eve](building-blocks/mcp-and-eve) | MCP server, Eve | Built |
 | Payments | Payments, WebMCP | Planned |
 
 ## Use cases

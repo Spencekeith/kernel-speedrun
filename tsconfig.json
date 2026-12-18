@@ -9,5 +9,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["lib", "building-blocks"]
+  "include": ["lib", "building-blocks"],
+  "exclude": ["node_modules", "building-blocks/mcp-and-eve/eve"]
 }

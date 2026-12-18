@@ -122,7 +122,7 @@ const FEATURES = {
   files: ['File I/O', 'Downloads, uploads and the browser\'s filesystem.', 'browsers/file-io.md'],
   scopes: ['API key scopes', 'Limit what an API key is allowed to do.', 'info/api-key-permissions.md'],
   mcp: ['MCP server', 'Drive Kernel from Claude, Cursor or another AI client.', 'reference/mcp-server.md'],
-  eve: ['Eve extension', 'Give a Vercel Eve agent a Kernel browser.', 'integrations/vercel/eve-extension.md'],
+  eve: ['Eve', 'Give an agent built with Vercel\'s Eve a Kernel browser.', 'integrations/vercel/eve-extension.md'],
   payments: ['Payments', 'Complete a checkout without card details reaching the app or the model.', 'payments/overview.md'],
   webmcp: ['WebMCP', 'Find and call tools a website exposes to agents.', 'browsers/webmcp.md'],
 };
@@ -137,7 +137,7 @@ const BLOCKS = [
   { id: 'telemetry', title: 'Telemetry and reports', label: 'Telemetry', line: 'Find out why a run failed from the events and reports it left behind.', features: ['telemetry', 'reports'], code: 'building-blocks/telemetry' },
   { id: 'browser-pools', title: 'Browser pools', line: 'Work through a list with several browsers running in parallel.', features: ['pools'], code: 'building-blocks/browser-pools' },
   { id: 'apps', title: 'Apps', line: 'Run a script on Kernel that downloads a file, with a key that can do only what it needs.', features: ['apps', 'files', 'scopes'], code: 'building-blocks/apps' },
-  { id: 'mcp-and-eve', title: 'MCP server and Eve', label: 'MCP and Eve', line: 'Use a Kernel browser from an assistant or agent you already work with.', features: ['mcp', 'eve'] },
+  { id: 'mcp-and-eve', title: 'MCP server and Eve', label: 'MCP and Eve', line: 'Use a Kernel browser from an assistant or agent you already work with.', features: ['mcp', 'eve'], code: 'building-blocks/mcp-and-eve' },
   { id: 'payments', title: 'Payments', line: 'Let an agent check out without handing it a card number.', features: ['payments', 'webmcp'] },
 ];
 // Use cases. Each is a road: the use case itself, then its steps.
