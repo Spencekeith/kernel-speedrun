@@ -3,21 +3,18 @@
 //   GET  /mock-portal/claims    the claims table, or back to the login page without a session
 // Files starting with _ are not routes on Vercel.
 import { ACCOUNT, CLAIMS } from './_claims.js';
+import { newSession, signedIn } from './_session.js';
 
-const HOURS = 24; // how long a sign-in lasts
 const go = (location, headers = {}) => new Response(null, { status: 303, headers: { location, 'cache-control': 'no-store', ...headers } });
 
 export async function POST(request) {
   const form = await request.formData().catch(() => new FormData());
   if (form.get('email') !== ACCOUNT.email || form.get('password') !== ACCOUNT.password) return go('/mock-portal?error=1');
-  // The cookie is just an expiry time, unsigned. A real portal would never do this; there is nothing to protect here.
-  const until = Date.now() + HOURS * 3600_000;
-  return go('/mock-portal/claims', { 'set-cookie': `mock_session=${until}; Path=/mock-portal; Max-Age=${HOURS * 3600}; HttpOnly; SameSite=Lax` });
+  return go('/mock-portal/claims', { 'set-cookie': newSession() });
 }
 
 export function GET(request) {
-  const until = Number(/(?:^|;\s*)mock_session=(\d+)/.exec(request.headers.get('cookie') ?? '')?.[1]);
-  if (!(until > Date.now())) return go('/mock-portal');
+  if (!signedIn(request)) return go('/mock-portal');
   const rows = CLAIMS.map((c) => `<tr><td>${c.id}</td><td>${c.service}</td><td>$${c.billed.toFixed(2)}</td><td>${c.status}</td><td>${c.note}</td></tr>`).join('\n        ');
   return new Response(`<!DOCTYPE html>
 <html lang="en">
@@ -41,6 +38,7 @@ export function GET(request) {
       </tbody>
     </table>
   </div>
+  <p><a href="/mock-portal/claims.csv">Download CSV</a></p>
 </main>
 </body>
 </html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
