@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kernel gauntlet</title>
+<title>Kernel speedrun</title>
 <style>
   :root { --bg:#f6f4ef; --ink:#23211e; --mute:#7a756c; --line:#dcd7cc; --card:#fffdf9; --hot:#e8590c; --warm:#ffe1cc; }
   * { box-sizing: border-box; }
@@ -20,15 +20,12 @@
   svg { width:100%; height:auto; display:block; }
   .legend { display:flex; gap:20px; padding:4px 14px 0; color:var(--mute); font-size:13px; flex-wrap:wrap; }
   .legend i { display:inline-block; width:16px; height:10px; border-radius:50%; border:1.5px solid var(--ink); margin-right:6px; vertical-align:-1px; background:#fff; }
-  .legend i.done { background:#5c9a6b; border-color:#3d6e4d; }
-  .legend i.extra { border-style:dashed; } .legend i.ask { border-color:var(--mute); background:#ece8df; }
+  .legend i.planned { border-style:dashed; }
   .node { cursor:pointer; }
   .node rect { fill:#fff; stroke:var(--ink); stroke-width:1.6; transition:transform .12s; transform-box:fill-box; transform-origin:center; }
-  .node.extra rect { stroke-dasharray:3.5 3; }
-  .node.ask rect { fill:#ece8df; stroke:var(--mute); }
+  .node.planned rect { stroke-dasharray:3.5 3; }
   .node.seen rect { fill:var(--warm); }
   .node:hover rect, .node:focus-visible rect { transform:scale(1.08); }
-  .node.cleared rect { fill:#5c9a6b; stroke:#3d6e4d; stroke-dasharray:none; } .node.cleared text { fill:#fff; }
   .node.sel rect { fill:var(--hot); stroke:var(--hot); stroke-dasharray:none; }
   .node text { font:600 10.5px system-ui, -apple-system, sans-serif; text-anchor:middle; pointer-events:none; fill:var(--ink); }
   .node.sel text { fill:#fff; }
@@ -50,20 +47,13 @@
   .card h2 span { font:600 13px ui-monospace, Menlo, monospace; color:var(--hot); margin-right:8px; vertical-align:2px; }
   .card button.link { border-radius:99px; padding:1px 10px; font-size:13px; margin:3px 4px 0 0; }
   .chip { display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:99px; padding:1px 9px; color:var(--mute); }
-  .video { aspect-ratio:16/10; background:var(--ink); border-radius:8px; display:grid; place-items:center; color:#b9b3a6; font-size:13px; text-align:center; margin:12px 0 4px; }
-  .video b { display:block; font-size:26px; color:#fff; }
+  .video { width:100%; aspect-ratio:16/10; background:var(--ink); border-radius:8px; margin:12px 0 4px; }
   dl { margin:0; } dt { font-size:11.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--mute); margin-top:12px; } dd { margin:2px 0 0; }
-  dd.soon { color:#b3ada1; }
+  .feat { margin:6px 0 0; } .feat a { font-weight:600; }
+  .card ol { margin:4px 0 0; padding-left:20px; } .card ol button { border:0; padding:2px 0; text-align:left; text-decoration:underline; text-underline-offset:3px; }
   .nav { display:flex; justify-content:space-between; margin-top:16px; }
   .card ul { margin:8px 0; padding-left:18px; } .card li { margin:3px 0; }
   .small { color:var(--mute); font-size:13px; margin:12px 0 0; }
-  .play { margin:12px 0 4px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#faf7f0; }
-  .play.won { border-color:#5c9a6b; background:#eef5ef; }
-  .play h3 { margin:0 0 6px; font-size:14px; } .play ol { margin:6px 0 0; padding-left:20px; } .play li { margin:6px 0; }
-  .play pre { margin:4px 0 0; padding:7px 9px; background:#f0ece3; border-radius:6px; font:12px/1.4 ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-all; }
-  .play .row { display:flex; gap:6px; margin-top:4px; }
-  .play input { flex:1; min-width:0; font:13px ui-monospace, Menlo, monospace; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
-  .play .msg { margin:8px 0 0; font-size:13px; } .play .msg.bad { color:#b93a3a; } .play .msg.good { color:#3d6e4d; font-weight:600; }
   #list { display:none; padding:4px 14px; }
   #list h3 { margin:22px 0 4px; font-size:15px; } #list h3 small { font-weight:400; color:var(--mute); margin-left:8px; }
   #list table { width:100%; border-collapse:collapse; }
@@ -81,116 +71,137 @@
 </head>
 <body>
 <header>
-  <h1>Kernel gauntlet</h1>
-  <p>Kernel's features, then use cases for three kinds of customer.</p>
-  <a id="repo" href="https://github.com/Spencekeith/kernel-gauntlet" target="_blank" rel="noopener">GitHub ↗</a>
+  <h1>Kernel speedrun</h1>
+  <p>Demos of what you can do with Kernel: ten building blocks, and three use cases made from them.</p>
+  <a id="repo" href="https://github.com/Spencekeith/kernel-speedrun" target="_blank" rel="noopener">GitHub ↗</a>
   <div class="toggle" role="group" aria-label="View">
     <button id="vmap" aria-pressed="true">Map</button><button id="vlist" aria-pressed="false">List</button>
   </div>
 </header>
 <main>
   <div id="stage">
-    <svg id="map" viewBox="60 70 1080 730" aria-label="Map of four worlds and their levels"></svg>
+    <svg id="map" viewBox="60 70 1080 730" aria-label="Map of the building blocks and use cases"></svg>
     <div class="legend">
-      <span><i></i>feature, or a use case built first</span><span><i class="extra"></i>use case built later</span><span><i class="ask"></i>a question customers ask</span><span><i class="done"></i>you cleared it</span>
+      <span><i></i>built</span><span><i class="planned"></i>planned</span>
       <span>Arrow keys step through.</span>
     </div>
     <div id="list"></div>
   </div>
   <aside id="panel" aria-live="polite"><div class="card" id="card"></div></aside>
 </main>
-<footer>Draft: the write-ups and replays are placeholders. A personal project built on Kernel's public SDK. Not affiliated with Kernel.</footer>
+<footer>A personal project built on Kernel's public SDK. Not affiliated with Kernel.</footer>
 
 <script>
-// ---- Data. Later this is generated from each level's README. ----
-const REPO = 'https://github.com/Spencekeith/kernel-gauntlet';
+// ---- Data. Everything the map says is in this block. ----
+const REPO = 'https://github.com/Spencekeith/kernel-speedrun';
 const DOCS = 'https://www.kernel.sh/docs/';
-// Where each level's code lives: a folder in this repo, or a full URL. Levels with no entry show no link.
-const CODE = { A1: 'toolbox/browsers', A10: 'toolbox/browsers', C1: 'use-cases/plg/signup-triage' };
-// Levels you can play: the challenge page at /c/<slug>, and the script that clears it.
-const PLAY = { A1: { slug: 'browsers', run: 'toolbox/browsers/run.ts' } };
 const WORLDS = {
-  A: { name: 'The toolbox', tag: "Kernel's features, one at a time, from the docs", cx: 380, cy: 262, w: 305, top: '#cfe6d8', l: '#9cc4ad', r: '#84b097' },
-  B: { name: 'RCM', tag: 'revenue cycle teams and payer portals', cx: 920, cy: 225, w: 215, top: '#d7e2f3', l: '#a9bbd9', r: '#93a7c8' },
-  C: { name: 'PLG GTM', tag: 'growth teams at software companies', cx: 300, cy: 600, w: 195, top: '#f4e5bd', l: '#d9c182', r: '#c7ad69' },
-  D: { name: 'Agentic commerce', tag: 'teams building shopping agents', cx: 850, cy: 600, w: 215, top: '#f3d3ca', l: '#dba999', r: '#c99483' },
+  blocks: { name: 'Building blocks', tag: 'what Kernel can do, one short script each', cx: 380, cy: 262, w: 305, top: '#cfe6d8', l: '#9cc4ad', r: '#84b097' },
+  claims: { name: 'Claim status checks', tag: 'for healthcare billing teams', cx: 920, cy: 225, w: 215, top: '#d7e2f3', l: '#a9bbd9', r: '#93a7c8' },
+  signups: { name: 'Signup triage', tag: 'for growth teams at software companies', cx: 300, cy: 600, w: 215, top: '#f4e5bd', l: '#d9c182', r: '#c7ad69' },
+  shop: { name: 'Find and buy one item', tag: 'for teams building shopping agents', cx: 850, cy: 600, w: 215, top: '#f3d3ca', l: '#dba999', r: '#c99483' },
 };
-// [id, label on the map, title, one line, kind, u, v, extra]
-// kind: core (built first) | extra (optional build) | ask (a customer question, answered in writing).
-// extra: { docs } page in Kernel's docs, { uses } toolbox features a use case relies on,
-//        { from } the level a question hangs off, { note } anything else worth saying.
-const ROW = [.1, .3, .5, .7, .9], COL = [.25, .39, .53, .67, .81];
-const T = (i, id, label, title, line, docs) => [id, label, title, line, 'core', ROW[Math.floor(i / 5) % 2 ? 4 - i % 5 : i % 5], COL[Math.floor(i / 5)], { docs }];
-const LEVELS = [
-  // The toolbox, in the order of Kernel's docs: configure, control, scale, observe, manage.
-  T(0, 'A1', 'Browsers', 'Browsers', 'A Chromium browser in Kernel\'s cloud, headful or headless, that any Playwright or CDP client can drive.', 'browsers/platform.md'),
-  T(1, 'A2', 'Site access', 'Site access', 'Fingerprints and challenge handling for sites that turn away automated browsers.', 'browsers/bot-detection/overview.md'),
-  T(2, 'A3', 'Web Bot Auth', 'Web Bot Auth', 'Give the agent an identity a site can verify, instead of disguising it.', 'browsers/bot-detection/web-bot-auth.md'),
-  T(3, 'A4', 'Proxies', 'Proxies', 'Residential, ISP, mobile or your own proxies, set per browser or per host.', 'proxies/overview.md'),
-  T(4, 'A5', 'Config registry', 'Config registry', 'Look up browser and proxy settings known to reach a given site.', 'config-registry.md'),
-  T(5, 'A6', 'Profiles', 'Profiles', 'Cookies, storage and logins saved from one browser and loaded into the next.', 'browsers/profiles.md'),
-  T(6, 'A7', 'Vaults', 'Vaults', 'Credentials filled straight into the page without the model seeing them.', 'vaults/overview.md'),
-  T(7, 'A8', 'Managed auth', 'Managed auth', 'Kernel keeps an account signed in and signs in again when the session expires.', 'auth/managed-auth.md'),
-  T(8, 'A9', 'Payments', 'Payments', 'Complete a checkout without card details reaching the app or the model.', 'payments/overview.md'),
-  T(9, 'A10', 'Playwright', 'Playwright execution', 'Send a Playwright script to run on the same machine as the browser.', 'browsers/playwright-execution.md'),
-  T(10, 'A11', 'Computer use', 'Computer controls', 'Mouse, keyboard and screenshots, for a computer-use model.', 'browsers/computer-controls.md'),
-  T(11, 'A12', 'WebMCP', 'WebMCP', 'Find and call tools a website exposes to agents.', 'browsers/webmcp.md'),
-  T(12, 'A13', 'REPL', 'Browser REPL', 'Run JavaScript in a session that keeps its state between calls.', 'browsers/repl.md'),
-  T(13, 'A14', 'Files', 'File I/O', 'Downloads, uploads and the browser\'s filesystem.', 'browsers/file-io.md'),
-  T(14, 'A15', 'Apps', 'Apps', 'Deploy code next to the browser and invoke it on demand or on a schedule.', 'apps/develop.md'),
-  T(15, 'A16', 'Pools', 'Browser pools', 'Browsers kept warm for a burst of work.', 'browsers/pools.md'),
-  T(16, 'A17', 'Live view', 'Live view', 'Watch a session as it runs, and take over the mouse and keyboard.', 'browsers/live-view.md'),
-  T(17, 'A18', 'Replays', 'Replays', 'A video recording of a session.', 'browsers/replays.md'),
-  T(18, 'A19', 'Telemetry', 'Browser telemetry', 'The stream of events from a session, live or exported.', 'browsers/telemetry/overview.md'),
-  T(19, 'A20', 'Agent reports', 'Agent reports', 'Agents report how each task went, so you can measure it.', 'agent-reports/overview.md'),
-  T(20, 'A21', 'Audit logs', 'Audit logs', 'Who did what in the account, and when.', 'info/audit-logs.md'),
-  T(21, 'A22', 'Key scopes', 'API key scopes', 'Limit what an API key is allowed to do.', 'info/api-key-permissions.md'),
-  T(22, 'A23', 'MCP server', 'MCP server', 'Drive Kernel from Claude, Cursor or another AI client.', 'reference/mcp-server.md'),
-  T(23, 'A24', 'Eve', 'Eve extension', 'Give a Vercel Eve agent a Kernel browser.', 'integrations/vercel/eve-extension.md'),
-  ['A25', '?', 'Why not the other guys', 'Why Kernel over Browserbase or Browser Use?', 'ask', .9, .81, { from: 'A24', note: 'The same task on each, side by side.' }],
-
-  // RCM
-  ['B1', 'Claim status', 'Claim status checks', 'Check claim status on several payer portals each morning and collect the results in one table.', 'core', .18, .84,
-    { uses: ['A10','A11','A6','A7','A8','A17','A18'], note: 'Run against mock portals built for this project.' }],
-  ['B2', 'Eligibility', 'Eligibility checks', 'Verify coverage for tomorrow\'s appointments before patients arrive.', 'core', .42, .84, { uses: ['A10','A16','A15','A6'] }],
-  ['B3', 'Remittances', 'Remittance downloads', 'Pull remittance and EOB documents from each portal into one folder.', 'extra', .66, .84, { uses: ['A14','A6','A15'] }],
-  ['B4', 'Prior auth', 'Prior authorization', 'Check prior auth status, and submit a request with a person approving it.', 'extra', .86, .62, { uses: ['A11','A17','A21'] }],
-  ['B5', 'Appeals', 'Denial appeals', 'Upload an appeal letter and supporting documents for a denied claim.', 'extra', .84, .36, { uses: ['A14','A10','A17'] }],
-  ['B6', '?', 'The portal changed overnight', 'What happens when a payer redesigns its portal?', 'ask', .32, .58, { from: 'B1', uses: ['A11','A18','A19'] }],
-  ['B7', '?', 'Is this HIPAA-eligible?', 'Can this handle protected health information?', 'ask', .56, .6, { from: 'B2', note: 'Kernel documents HIPAA support on its Enterprise plan.' }],
-  ['B8', '?', 'They have an API', 'What if the payer offers an API or a clearinghouse feed?', 'ask', .68, .48, { from: 'B4', note: 'Then a browser is the wrong tool.' }],
-
-  // PLG GTM
-  ['C1', 'Signup triage', 'Signup triage', 'Research each new signup\'s company from its website and draft the first reply.', 'core', .2, .82,
-    { uses: ['A10','A2','A11','A18'], note: 'Built: use-cases/plg/signup-triage.' }],
-  ['C2', 'Pricing watch', 'Competitor pricing watch', 'Check competitors\' pricing pages every week, as seen from different countries.', 'extra', .45, .82, { uses: ['A4','A15','A2'] }],
-  ['C3', 'Signup QA', 'Signup flow QA', 'Run through your own signup and onboarding after every deploy, and keep the recording.', 'extra', .74, .66, { uses: ['A10','A18','A15','A22'] }],
-  ['C4', 'Changelogs', 'Competitor changelog digest', 'Read competitors\' changelogs and docs each week and summarize what changed.', 'extra', .88, .34, { uses: ['A10','A15','A20'] }],
-  ['C5', '?', 'Look them up on LinkedIn', 'Can it research the person who signed up?', 'ask', .45, .56, { from: 'C1', note: 'It researches companies only, by design.' }],
-
-  // Agentic commerce
-  ['D1', 'Buy one thing', 'Find and buy one item', 'An Eve agent finds a product on a store and checks out, with a person approving.', 'core', .18, .84,
-    { uses: ['A24','A23','A11','A9','A17','A18'] }],
-  ['D2', 'Reorder', 'Reorder supplies', 'A returning shopper\'s agent reorders the usual items from an account it stays signed in to.', 'extra', .42, .84, { uses: ['A6','A8','A9','A15'] }],
-  ['D3', 'Price drop', 'Buy when the price drops', 'Watch a product page and buy when it falls below a set price.', 'extra', .66, .8, { uses: ['A15','A10','A9'] }],
-  ['D4', 'Store tools', 'A store built for agents', 'The store exposes its own tools, so the agent calls them instead of clicking.', 'extra', .84, .56, { uses: ['A12'] }],
-  ['D5', 'Spend report', 'What did it buy', 'Show finance every purchase the agent made, and why.', 'extra', .84, .3, { uses: ['A20','A21','A18'] }],
-  ['D6', '?', 'No bots allowed', 'What if the store blocks automation?', 'ask', .36, .6, { from: 'D1', uses: ['A3','A2'], note: 'A policy question before it is a technical one.' }],
-  ['D7', '?', 'Who said yes', 'Who approves a purchase before money moves?', 'ask', .62, .58, { from: 'D3', uses: ['A17','A9'] }],
-].map(([id,label,title,scenario,kind,u,v,x = {}]) => ({ id, label, title, scenario, kind, u, v, from: x.from, uses: x.uses || [], note: x.note, docs: x.docs, world: id[0], video: null, code: CODE[id] || null, play: PLAY[id] || null }));
-const START = 'B1';
-const BRIDGES = [['A5','B1'],['A21','C1'],['C4','D1']]; // where the sprite jumps between islands
-const KIND = { core: 'use case', extra: 'use case', ask: 'customer question' };
+// Kernel features: [name, what it is, page in Kernel's docs]
+const FEATURES = {
+  browsers: ['Browsers', 'A Chromium browser in Kernel\'s cloud, with or without a display, that Playwright or any CDP client can drive.', 'browsers/platform.md'],
+  playwright: ['Playwright execution', 'Send a Playwright script to run on the same machine as the browser.', 'browsers/playwright-execution.md'],
+  access: ['Site access', 'Fingerprints and challenge handling for sites that turn away automated browsers.', 'browsers/bot-detection/overview.md'],
+  botauth: ['Web Bot Auth', 'Give the agent an identity a site can verify, instead of disguising it.', 'browsers/bot-detection/web-bot-auth.md'],
+  registry: ['Config registry', 'Look up browser settings known to reach a given site.', 'config-registry.md'],
+  profiles: ['Profiles', 'Cookies, storage and logins saved from one browser and loaded into the next.', 'browsers/profiles.md'],
+  vaults: ['Vaults', 'Credentials filled straight into the page without the model seeing them.', 'vaults/overview.md'],
+  auth: ['Managed auth', 'Kernel keeps an account signed in and signs in again when the session expires.', 'auth/managed-auth.md'],
+  computer: ['Computer controls', 'Mouse, keyboard and screenshots, for a computer-use model.', 'browsers/computer-controls.md'],
+  repl: ['Browser REPL', 'Run JavaScript in a session that keeps its state between calls.', 'browsers/repl.md'],
+  live: ['Live view', 'Watch a session as it runs, and take over the mouse and keyboard.', 'browsers/live-view.md'],
+  replays: ['Replays', 'A video recording of a session.', 'browsers/replays.md'],
+  telemetry: ['Browser telemetry', 'The stream of events from a session, live or exported.', 'browsers/telemetry/overview.md'],
+  reports: ['Agent reports', 'Agents report how each task went, so you can measure it.', 'agent-reports/overview.md'],
+  pools: ['Browser pools', 'Browsers kept warm for a burst of work.', 'browsers/pools.md'],
+  apps: ['Apps', 'Deploy code next to the browser and invoke it on demand or on a schedule.', 'apps/develop.md'],
+  files: ['File I/O', 'Downloads, uploads and the browser\'s filesystem.', 'browsers/file-io.md'],
+  scopes: ['API key scopes', 'Limit what an API key is allowed to do.', 'info/api-key-permissions.md'],
+  mcp: ['MCP server', 'Drive Kernel from Claude, Cursor or another AI client.', 'reference/mcp-server.md'],
+  eve: ['Eve extension', 'Give a Vercel Eve agent a Kernel browser.', 'integrations/vercel/eve-extension.md'],
+  payments: ['Payments', 'Complete a checkout without card details reaching the app or the model.', 'payments/overview.md'],
+  webmcp: ['WebMCP', 'Find and call tools a website exposes to agents.', 'browsers/webmcp.md'],
+};
+// Building blocks, in road order. `code` is the folder in the repo: set it once the block is built and has been run.
+// `video` is the path to a recording, if there is one.
+const BLOCKS = [
+  { id: 'browsers', title: 'Browsers', line: 'Start a browser in the cloud, open a page and read something back.', features: ['browsers', 'playwright'], code: 'building-blocks/browsers' },
+  { id: 'site-access', title: 'Site access', line: 'Reach a site that turns away automated browsers, and choose between blending in and identifying yourself.', features: ['access', 'botauth', 'registry'] },
+  { id: 'logins', title: 'Logins', line: 'Sign in to an account without the model seeing the password, and stay signed in for the next run.', features: ['profiles', 'vaults', 'auth'], code: 'building-blocks/logins' },
+  { id: 'computer-controls', title: 'Computer controls', line: 'Give a model the mouse and keyboard, and let it work through a page by sight.', features: ['computer', 'repl'] },
+  { id: 'live-view', title: 'Live view and replays', label: 'Live view', line: 'Follow a session as it happens, step in when it gets stuck, and replay it afterwards.', features: ['live', 'replays'], code: 'building-blocks/live-view' },
+  { id: 'telemetry', title: 'Telemetry and reports', label: 'Telemetry', line: 'Find out why a run failed from the events and reports it left behind.', features: ['telemetry', 'reports'] },
+  { id: 'browser-pools', title: 'Browser pools', line: 'Work through a list with several browsers running in parallel.', features: ['pools'] },
+  { id: 'apps', title: 'Apps', line: 'Deploy a script that runs by itself, downloads a file and uses a key that can do only what it needs.', features: ['apps', 'files', 'scopes'] },
+  { id: 'mcp-and-eve', title: 'MCP server and Eve', label: 'MCP and Eve', line: 'Use a Kernel browser from an assistant or agent you already work with.', features: ['mcp', 'eve'] },
+  { id: 'payments', title: 'Payments', line: 'Let an agent check out without handing it a card number.', features: ['payments', 'webmcp'] },
+];
+// Use cases. Each is a road: the use case itself, then its steps.
+// steps: [label on the map, title, what happens, blocks it is made from]. asks: [question a customer asks, short answer].
+const CASES = [
+  { id: 'claim-status', world: 'claims', title: 'Claim status checks', label: 'Claim status',
+    line: 'Check claim status on several payer portals each morning and collect the results in one table. Runs against mock portals made for this project.',
+    steps: [
+      ['Schedule', 'Start each morning', 'The run starts by itself, with the list of claims to check.', ['apps']],
+      ['Sign in', 'Sign in to each portal', 'Each portal has its own login. Passwords stay out of the code and away from the model.', ['logins']],
+      ['Look up', 'Look up the claims', 'Portals are checked side by side, so one slow portal doesn\'t hold up the rest.', ['browsers', 'browser-pools']],
+      ['Changed page', 'Handle a changed page', 'When a portal looks different and the script fails, an agent takes over that portal and the run is flagged.', ['computer-controls', 'telemetry']],
+      ['Results', 'Collect the results', 'One table of claims, with a recording behind each result.', ['live-view']],
+    ],
+    asks: [
+      ['What if a payer redesigns its portal?', 'The script fails for that portal, an agent finishes the job, and the run is flagged so someone can fix the script.'],
+      ['Can it handle patient data?', 'Kernel documents HIPAA support on its Enterprise plan. This project uses made-up claims only.'],
+      ['What if the payer has an API or a clearinghouse feed?', 'Use that. A browser is for the payers that have neither.'],
+    ] },
+  { id: 'signup-triage', world: 'signups', title: 'Signup triage', code: 'use-cases/signup-triage',
+    line: 'Research each new signup\'s company from its website, sort it by fit and draft the first reply.',
+    steps: [
+      ['Sort', 'Sort the email', 'Personal addresses go straight to self-serve. Only company domains are researched.', []],
+      ['Read site', 'Read the company site', 'A script reads the homepage and a handful of other pages. If the site returns nothing, it tries once more in stealth mode.', ['browsers', 'site-access']],
+      ['Classify', 'Classify and tier', 'A model compares the pages with your description of a good customer. Quotes that don\'t appear word for word on the page are dropped.', []],
+      ['Look closer', 'Look closer when unsure', 'For accounts the first read couldn\'t settle, a computer-use agent browses the site and the account is assessed again.', ['computer-controls', 'live-view']],
+      ['Report', 'Write the report', 'A table of accounts by tier, with the evidence and a draft reply for each. Nothing is sent.', []],
+    ],
+    asks: [['Can it look up the person who signed up?', 'It researches companies only, by design.']] },
+  { id: 'buy-one-item', world: 'shop', title: 'Find and buy one item', label: 'Buy one item',
+    line: 'An agent finds a product in a store and checks out, with a person approving the purchase.',
+    steps: [
+      ['Ask', 'Say what you want', 'The request starts in a chat with the agent: the item, and the most you\'ll pay.', ['mcp-and-eve']],
+      ['Find', 'Find the item', 'The agent searches the store and picks a match.', ['computer-controls']],
+      ['Cart', 'Fill the cart', 'It adds the item and goes as far as the checkout page.', ['computer-controls']],
+      ['Approve', 'A person approves', 'The run stops and shows the item and the total. Nothing is bought without a yes.', ['live-view']],
+      ['Pay', 'Pay', 'The payment goes through without the model seeing the card.', ['payments']],
+    ],
+    asks: [
+      ['What if the store blocks automation?', 'That is a policy question before it is a technical one. Start with whether the store allows agents.'],
+      ['Who approves the purchase?', 'A person, every time, before any money moves.'],
+    ] },
+];
+// Flatten into map nodes. kind: block | case | step. (u, v) is the position on the island.
+const ROAD = [[.12,.54],[.18,.84],[.45,.84],[.72,.84],[.86,.62],[.86,.34]];
+const NODES = [
+  ...BLOCKS.map((d, i) => ({ ...d, kind: 'block', num: String(i + 1), world: 'blocks', label: d.label || d.title, u: i < 5 ? .1 + i * .2 : .9 - (i - 5) * .2, v: i < 5 ? .42 : .76, built: !!d.code, uses: [] })),
+  ...CASES.flatMap(c => [
+    { ...c, kind: 'case', num: '', label: c.label || c.title, u: ROAD[0][0], v: ROAD[0][1], built: !!c.code, uses: [...new Set(c.steps.flatMap(s => s[3]))] },
+    ...c.steps.map(([label, title, line, uses], i) => ({ id: `${c.id}-${i + 1}`, kind: 'step', parent: c.id, num: String(i + 1), world: c.world, label, title, line, uses, u: ROAD[i + 1][0], v: ROAD[i + 1][1], built: !!c.code })),
+  ]),
+];
+const START = 'signup-triage';
+const BRIDGES = [['live-view','claim-status'],['payments','signup-triage'],['signup-triage-5','buy-one-item']]; // where the sprite jumps between islands
 // Scenery: [world, u, v, sizeU, sizeV, height, lift, top, left, right, label]
 const DECOR = [
-  ['A',.62,.02,.22,.1,4,0,'#dedbd3','#c2beb4','#aeaaa0'], ['A',.62,.02,.22,.02,40,4,'#2b2b2b','#3f77b5','#1d1d1d','hello'],
-  ['A',.88,.04,.045,.045,13,0,'#fff','#ece8df','#d9d4c8'], ['A',.3,.03,.04,.04,20,0,'#5c9a6b','#48805a','#3d6e4d'], ['A',.03,.08,.04,.04,17,0,'#5c9a6b','#48805a','#3d6e4d'],
-  ['B',.36,.06,.3,.2,58,0,'#ffffff','#e9edf3','#d5dbe6','FAX?'], ['B',.48,.09,.06,.14,3,58,'#d64545','#b93a3a','#b93a3a'], ['B',.44,.13,.14,.06,3,58,'#d64545','#b93a3a','#b93a3a'],
-  ['B',.74,.1,.05,.05,20,0,'#5c9a6b','#48805a','#3d6e4d'], ['B',.2,.12,.05,.05,16,0,'#5c9a6b','#48805a','#3d6e4d'],
-  ['C',.12,.14,.14,.14,38,0,'#fff','#ece8df','#d9d4c8','A'], ['C',.26,.14,.14,.14,22,0,'#fff','#ece8df','#d9d4c8','B'], ['C',.4,.14,.14,.14,10,0,'#fff','#ece8df','#d9d4c8','C'],
-  ['C',.1,.5,.05,.05,17,0,'#5c9a6b','#48805a','#3d6e4d'],
-  ['D',.13,.08,.3,.2,52,0,'#fff7ef','#f6e4d3','#e3c5ae','OPEN'], ['D',.13,.28,.3,.06,4,22,'#e8590c','#c94c0a','#c94c0a'],
-  ['D',.56,.12,.08,.06,10,0,'#fff','#ece8df','#d9d4c8'], ['D',.1,.52,.05,.05,17,0,'#5c9a6b','#48805a','#3d6e4d'],
+  ['blocks',.62,.02,.22,.1,4,0,'#dedbd3','#c2beb4','#aeaaa0'], ['blocks',.62,.02,.22,.02,40,4,'#2b2b2b','#3f77b5','#1d1d1d','hello'],
+  ['blocks',.88,.04,.045,.045,13,0,'#fff','#ece8df','#d9d4c8'], ['blocks',.3,.03,.04,.04,20,0,'#5c9a6b','#48805a','#3d6e4d'], ['blocks',.03,.08,.04,.04,17,0,'#5c9a6b','#48805a','#3d6e4d'],
+  ['claims',.36,.06,.3,.2,58,0,'#ffffff','#e9edf3','#d5dbe6','FAX?'], ['claims',.48,.09,.06,.14,3,58,'#d64545','#b93a3a','#b93a3a'], ['claims',.44,.13,.14,.06,3,58,'#d64545','#b93a3a','#b93a3a'],
+  ['claims',.74,.1,.05,.05,20,0,'#5c9a6b','#48805a','#3d6e4d'], ['claims',.2,.12,.05,.05,16,0,'#5c9a6b','#48805a','#3d6e4d'],
+  ['signups',.12,.14,.14,.14,25,0,'#fff','#ece8df','#d9d4c8','A'], ['signups',.26,.14,.14,.14,15,0,'#fff','#ece8df','#d9d4c8','B'], ['signups',.4,.14,.14,.14,7,0,'#fff','#ece8df','#d9d4c8','C'],
+  ['signups',.74,.08,.05,.05,17,0,'#5c9a6b','#48805a','#3d6e4d'],
+  ['shop',.13,.08,.3,.2,52,0,'#fff7ef','#f6e4d3','#e3c5ae','OPEN'], ['shop',.13,.28,.3,.06,4,22,'#e8590c','#c94c0a','#c94c0a'],
+  ['shop',.56,.12,.08,.06,10,0,'#fff','#ece8df','#d9d4c8'], ['shop',.8,.08,.05,.05,17,0,'#5c9a6b','#48805a','#3d6e4d'],
 ];
 
 // ---- Drawing ----
@@ -200,7 +211,7 @@ const el = (tag, attrs = {}, parent = svg, text) => { const e = document.createE
 const pt = (W, u, v, z = 0) => [W.cx + (u - v) * W.w, W.cy + (u + v - 1) * W.w / 2 - z];
 const poly = (pts, fill, parent = svg) => el('polygon', { points: pts.map(p => p.join(',')).join(' '), fill, stroke: '#23211e', 'stroke-width': .8, 'stroke-linejoin': 'round' }, parent);
 const pos = l => pt(WORLDS[l.world], l.u, l.v);
-const byId = Object.fromEntries(LEVELS.map(l => [l.id, l]));
+const byId = Object.fromEntries(NODES.map(l => [l.id, l]));
 const JUMP = 34; // how high the sprite goes between islands
 
 const bridgeLayer = el('g');
@@ -208,10 +219,8 @@ for (const key in WORLDS) {
   const W = WORLDS[key], T = 26, g = el('g');
   const [a, b, c, d] = [pt(W,0,0), pt(W,1,0), pt(W,1,1), pt(W,0,1)], dn = p => [p[0], p[1] + T];
   poly([d, c, dn(c), dn(d)], W.l, g); poly([c, b, dn(b), dn(c)], W.r, g); poly([a, b, c, d], W.top, g);
-  // The main road through the levels, then the side branches.
-  const mine = LEVELS.filter(l => l.world === key), core = mine.filter(l => l.kind !== 'ask');
+  const core = NODES.filter(l => l.world === key);
   el('polyline', { points: core.map(l => pos(l).join(',')).join(' '), fill: 'none', stroke: '#fff', 'stroke-width': 8, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: .9 }, g);
-  mine.filter(l => l.from).forEach(l => { const [x1,y1] = pos(byId[l.from]), [x2,y2] = pos(l); el('line', { x1, y1, x2, y2, stroke: '#fff', 'stroke-width': 3.5, 'stroke-dasharray': '1 7', 'stroke-linecap': 'round' }, g); });
   // Scenery, back to front.
   DECOR.filter(x => x[0] === key).sort((p, q) => (p[1] + p[2]) - (q[1] + q[2])).forEach(([, u, v, su, sv, h, z, top, lf, rt, label]) => {
     const P = (uu, vv, zz) => pt(W, uu, vv, zz);
@@ -233,17 +242,10 @@ for (const key in WORLDS) {
 BRIDGES.forEach(([a, b]) => { const [x1,y1] = pos(byId[a]), [x2,y2] = pos(byId[b]);
   el('path', { d: `M${x1},${y1} Q${(x1+x2)/2},${(y1+y2)/2 - JUMP*2} ${x2},${y2}`, fill: 'none', stroke: '#b9b3a6', 'stroke-width': 2, 'stroke-dasharray': '1 7', 'stroke-linecap': 'round' }, bridgeLayer); });
 
-// Level nodes.
 const nodes = {}, seen = new Set();
-// The player's handle and the levels they've cleared live in this browser only.
-const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem('kg.' + k)) ?? d; } catch { return d; } },
-               set(k, v) { try { localStorage.setItem('kg.' + k, JSON.stringify(v)); } catch {} } };
-let player = keep.get('player', '');
-let cleared = new Set(player ? keep.get('cleared.' + player, []) : []);
-const paint = () => LEVELS.forEach(l => nodes[l.id]?.classList.toggle('cleared', cleared.has(l.id)));
-LEVELS.forEach(l => {
-  const [x, y] = pos(l), big = l.kind === 'core';
-  const g = el('g', { class: `node ${l.kind}`, tabindex: 0, role: 'button', 'aria-label': `${l.id} ${l.title}` });
+NODES.forEach(l => {
+  const [x, y] = pos(l);
+  const g = el('g', { class: `node ${l.kind}${l.built ? '' : ' planned'}`, tabindex: 0, role: 'button', 'aria-label': `${l.title}${l.built ? '' : ' (planned)'}` });
   const box = el('rect', { y: y - 9, height: 18, rx: 9 }, g);
   const t = el('text', { x, y: y + 3.7 }, g, l.label);
   l.half = Math.max(11, t.getComputedTextLength() / 2 + 8);
@@ -254,8 +256,7 @@ LEVELS.forEach(l => {
   g.addEventListener('mouseleave', tipOff); g.addEventListener('blur', tipOff);
   nodes[l.id] = g;
 });
-paint();
-// A small pennant on the level to start with.
+// A small pennant on the place to start.
 { const [x, y] = pos(byId[START]); const f = el('g', { 'pointer-events': 'none' });
   const px = x + byId[START].half + 4;
   el('line', { x1: px, y1: y + 2, x2: px, y2: y - 26, stroke: '#23211e', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, f);
@@ -282,8 +283,7 @@ function tipOff() { tip.setAttribute('visibility', 'hidden'); }
 
 // Walking: the sprite follows the roads and jumps the gaps between islands.
 const graph = {}, link = (a, b, jump) => { (graph[a] ||= []).push({ to: b, jump }); (graph[b] ||= []).push({ to: a, jump }); };
-for (const key in WORLDS) { const core = LEVELS.filter(l => l.world === key && l.kind !== 'ask'); core.slice(1).forEach((l, i) => link(core[i].id, l.id)); }
-LEVELS.filter(l => l.from).forEach(l => link(l.from, l.id));
+for (const key in WORLDS) { const core = NODES.filter(l => l.world === key); core.slice(1).forEach((l, i) => link(core[i].id, l.id)); }
 BRIDGES.forEach(([a, b]) => link(a, b, true));
 function route(from, to) { // breadth-first over the roads
   const prev = { [from]: null }, queue = [from];
@@ -291,7 +291,7 @@ function route(from, to) { // breadth-first over the roads
   const legs = []; for (let n = to; prev[n]; n = prev[n].n) legs.unshift({ from: prev[n].n, to: n, jump: prev[n].jump });
   return legs;
 }
-let here = 'A1', at = pos(byId.A1), anim = 0;
+let here = BLOCKS[0].id, at = pos(byId[here]), anim = 0;
 const place = (x, y, hop = 0) => { sprite.setAttribute('transform', `translate(${x},${y - 7})`); body.setAttribute('transform', `translate(0,${-hop})`); shadow.setAttribute('opacity', hop > 12 ? .08 : .18); };
 place(...at);
 function walkTo(id) {
@@ -319,109 +319,58 @@ function walkTo(id) {
 // ---- Panel, list, navigation ----
 const card = document.getElementById('card'), list = document.getElementById('list');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const usedIn = id => LEVELS.filter(l => l.uses.includes(id));
-const tools = LEVELS.filter(l => l.world === 'A' && l.kind !== 'ask').length, cases = LEVELS.filter(l => l.world !== 'A' && l.kind !== 'ask').length;
+const usedIn = id => NODES.filter(l => l.kind === 'case' && l.uses.includes(id));
 let current = null;
 const mark = (id, on) => { nodes[id].classList.toggle('sel', on); list.querySelector(`tr[data-id="${id}"]`)?.classList.toggle('sel', on); };
+const wire = () => card.querySelectorAll('[data-go]').forEach(b => b.onclick = () => select(b.dataset.go));
+const built = kind => { const all = NODES.filter(l => l.kind === kind), n = all.filter(l => l.built).length; return n === all.length ? '' : ` (${n} built so far)`; };
 function intro() {
   if (current) mark(current, false); current = null;
   card.innerHTML = `
     <div class="crumb"><span>Start here</span></div>
     <h2>What this is</h2>
-    <p>Kernel runs browsers in the cloud for AI agents. I built each of its features from the docs into a working example, then built use cases for three kinds of customer out of them.</p>
+    <p>Kernel runs browsers in the cloud for AI agents. These are demos of what you can do with it, in two sizes.</p>
     <ul>
-      <li><b>The toolbox:</b> ${tools} Kernel features, each with working code and a recording</li>
-      <li><b>${cases} use cases</b> across three customer types, each listing the features it uses</li>
-      <li><b>${LEVELS.filter(l => l.kind === 'ask').length} questions</b> customers ask, answered in writing</li>
+      <li><b>${BLOCKS.length} building blocks</b>${built('block')}: what Kernel can do, one short script each, covering ${Object.keys(FEATURES).length} features</li>
+      <li><b>${CASES.length} use cases</b>${built('case')}: a whole problem solved for one kind of customer, made from the blocks</li>
     </ul>
-    <button class="go" id="go">Start with ${esc(byId[START].title.toLowerCase())} →</button>
-    <p class="small">${player ? `Playing as <b>${esc(player)}</b>: ${cleared.size} of ${LEVELS.filter(l => l.play).length} playable levels cleared. <a href="#" id="who">Change</a>` : `${LEVELS.filter(l => l.play).length} level${LEVELS.filter(l => l.play).length === 1 ? ' is' : 's are'} playable so far. Open one to start.`}</p>
+    <button class="go" data-go="${START}">Start with ${esc(byId[START].title.toLowerCase())} →</button>
     <p class="small">Built by Spencer Keith. <a href="${REPO}" target="_blank" rel="noopener">All the code is on GitHub ↗</a></p>`;
-  card.querySelector('#go').onclick = () => select(START);
-  card.querySelector('#who')?.addEventListener('click', e => { e.preventDefault(); setPlayer(''); intro(); });
+  wire();
   history.replaceState(null, '', location.pathname);
 }
-const links = ls => ls.map(l => `<button class="link" data-go="${l.id}">${esc(l.world === 'A' ? l.title : l.id + ' ' + l.title)}</button>`).join('');
+const links = ids => ids.map(id => `<button class="link" data-go="${id}">${esc(byId[id].title)}</button>`).join('');
 function select(id, quiet) {
   const l = byId[id]; if (!l) return;
   if (current) mark(current, false);
   current = id; seen.add(id); nodes[id].classList.add('seen'); mark(id, true); walkTo(id);
-  const i = LEVELS.indexOf(l), ask = l.kind === 'ask', tool = l.world === 'A' && !ask, soon = '<dd class="soon">Write-up to come.</dd>';
-  const relies = (l.uses.length ? `<dd>${links(l.uses.map(u => byId[u]))}</dd>` : '') + (l.note ? `<dd${l.uses.length ? ' class="small"' : ''}>${esc(l.note)}</dd>` : '');
-  const where = usedIn(id);
+  const i = NODES.indexOf(l), where = l.kind === 'block' ? usedIn(id).map(c => c.id) : [], code = l.code || byId[l.parent]?.code;
+  const crumb = l.kind === 'block' ? 'Building block' : l.kind === 'case' ? 'Use case' : `<button class="link" data-go="${l.parent}">${esc(byId[l.parent].title)}</button>`;
   card.innerHTML = `
-    <div class="crumb"><span>${esc(WORLDS[l.world].name)} · <span class="chip">${tool ? 'Kernel feature' : KIND[l.kind]}</span></span><button id="x">about</button></div>
-    <h2><span>${l.id}</span>${esc(l.title)}</h2>
-    ${ask ? '' : l.video ? `<video class="video" src="${esc(l.video)}" controls preload="none"></video>` : '<div class="video"><div><b>▶</b>Replay to come</div></div>'}
-    ${l.play ? playBox(l) : ''}
+    <div class="crumb"><span>${crumb} <span class="chip">${l.built ? 'built' : 'planned'}</span></span><button id="x">about</button></div>
+    <h2>${l.num ? `<span>${l.num}</span>` : ''}${esc(l.title)}</h2>
+    ${l.video ? `<video class="video" src="${esc(l.video)}" controls preload="none"></video>` : ''}
+    <p>${esc(l.line)}</p>
     <dl>
-      <dt>${ask ? 'The question' : tool ? 'What it is' : 'The problem'}</dt><dd>${esc(l.scenario)}</dd>
-      ${tool ? (where.length ? `<dt>Used in</dt><dd>${links(where)}</dd>` : '') : relies ? `<dt>${l.uses.length ? 'Kernel features' : 'What it comes down to'}</dt>${relies}` : ''}
-      <dt>${ask ? 'The answer' : 'How it works'}</dt>${soon}
-      ${ask ? '' : `<dt>When I'd skip it</dt>${soon}`}
+      ${l.features ? `<dt>Kernel features</dt>${l.features.map(k => { const [name, what, page] = FEATURES[k]; return `<dd class="feat"><a href="${DOCS + page}" target="_blank" rel="noopener">${esc(name)}</a>: ${esc(what)}</dd>`; }).join('')}` : ''}
+      ${l.steps ? `<dt>How it works</dt><dd><ol>${l.steps.map((s, n) => `<li><button data-go="${l.id}-${n + 1}">${esc(s[1])}</button></li>`).join('')}</ol></dd>` : ''}
+      ${l.uses.length ? `<dt>Made from</dt><dd>${links(l.uses)}</dd>` : ''}
+      ${where.length ? `<dt>Used in</dt><dd>${links(where)}</dd>` : ''}
+      ${l.asks ? `<dt>Questions customers ask</dt>${l.asks.map(([q, a]) => `<dd class="feat"><b>${esc(q)}</b> ${esc(a)}</dd>`).join('')}` : ''}
     </dl>
-    ${l.docs ? `<p class="small"><a href="${DOCS + l.docs}" target="_blank" rel="noopener">Kernel's docs for this feature ↗</a></p>` : ''}
-    ${l.code ? `<p class="small"><a href="${esc(l.code.startsWith('http') ? l.code : REPO + '/tree/main/' + l.code)}" target="_blank" rel="noopener">The code for this level on GitHub ↗</a></p>` : ''}
-    <div class="nav"><button id="prev" ${i ? '' : 'disabled'}>← ${i ? LEVELS[i - 1].id : ''}</button><button id="next" ${i < LEVELS.length - 1 ? '' : 'disabled'}>${i < LEVELS.length - 1 ? LEVELS[i + 1].id : ''} →</button></div>`;
+    ${code ? `<p class="small"><a href="${REPO}/tree/main/${esc(code)}" target="_blank" rel="noopener">The code on GitHub ↗</a></p>` : ''}
+    <div class="nav"><button id="prev" ${i ? '' : 'disabled'}>← Back</button><button id="next" ${i < NODES.length - 1 ? '' : 'disabled'}>Next →</button></div>`;
   card.querySelector('#x').onclick = intro;
   card.querySelector('#prev').onclick = () => step(-1); card.querySelector('#next').onclick = () => step(1);
-  card.querySelectorAll('[data-go]').forEach(b => b.onclick = () => select(b.dataset.go));
-  if (l.play) wirePlay(l);
+  wire();
   if (!quiet) history.replaceState(null, '', '#' + id);
 }
-
-// ---- Playing a level ----
-function setPlayer(name) {
-  player = name; keep.set('player', name);
-  cleared = new Set(name ? keep.get('cleared.' + name, []) : []); paint();
-}
-const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-function playBox(l) {
-  const won = cleared.has(l.id);
-  if (!player) return `<div class="play"><h3>Play this level</h3>
-    <p class="small" style="margin-top:0">Pick a handle. Your codes are made for it, so nobody else's code will work for you.</p>
-    <div class="row"><input id="handle" placeholder="your-handle" maxlength="24" autocomplete="off" spellcheck="false"><button id="save">Start</button></div>
-    <p class="msg" id="msg"></p></div>`;
-  const page = `${location.origin}/c/${l.play.slug}?player=${encodeURIComponent(player)}`;
-  return `<div class="play${won ? ' won' : ''}"><h3>${won ? 'Cleared ✓' : 'Play this level'}</h3>
-    <ol>
-      <li>Clone the repo and put your own Kernel API key in <code>.env</code>.</li>
-      <li>Send a Kernel browser to your challenge page:<pre>npx tsx ${l.play.run} "${esc(page)}"</pre>
-        ${local ? '<span class="small">This is a local copy, which a cloud browser can\'t reach. Play on the deployed site.</span>' : ''}</li>
-      <li>Paste the code it prints:<div class="row"><input id="code" placeholder="KG-XXXX-XXXX" maxlength="40" autocomplete="off" spellcheck="false"><button id="check">Check</button></div></li>
-    </ol>
-    <p class="msg" id="msg"></p>
-    <p class="small">Playing as <b>${esc(player)}</b>.</p></div>`;
-}
-function wirePlay(l) {
-  const msg = card.querySelector('#msg'), say = (text, cls = '') => { msg.textContent = text; msg.className = 'msg ' + cls; };
-  const save = card.querySelector('#save');
-  if (save) {
-    const input = card.querySelector('#handle');
-    const go = () => { const h = input.value.trim().toLowerCase(); if (!/^[a-z0-9-]{2,24}$/.test(h)) return say('2 to 24 lowercase letters, numbers or dashes.', 'bad'); setPlayer(h); select(l.id, true); };
-    save.onclick = go; input.onkeydown = e => { if (e.key === 'Enter') go(); };
-    return;
-  }
-  const input = card.querySelector('#code'), btn = card.querySelector('#check');
-  const check = async () => {
-    const code = input.value.trim(); if (!code) return say('Paste the code first.', 'bad');
-    btn.disabled = true; say('Checking…');
-    try {
-      const r = await fetch('/api/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ level: l.play.slug, player, code }) });
-      const d = await r.json();
-      if (d.ok) { cleared.add(l.id); keep.set('cleared.' + player, [...cleared]); paint(); select(l.id, true); card.querySelector('#msg').textContent = 'Level cleared.'; card.querySelector('#msg').className = 'msg good'; return; }
-      say(d.error || 'That code doesn\'t match. Check the handle in the address you sent the browser to.', 'bad');
-    } catch { say('Couldn\'t reach the checker.', 'bad'); }
-    btn.disabled = false;
-  };
-  btn.onclick = check; input.onkeydown = e => { if (e.key === 'Enter') check(); };
-}
-function step(d) { const i = current ? LEVELS.findIndex(l => l.id === current) + d : 0; if (LEVELS[i]) select(LEVELS[i].id); }
+function step(d) { const i = current ? NODES.findIndex(l => l.id === current) + d : 0; if (NODES[i]) select(NODES[i].id); }
 addEventListener('keydown', e => { if (e.target.closest?.('button, video, input')) return; if (e.key === 'Escape') intro(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
-const third = l => l.world === 'A' ? usedIn(l.id).map(x => x.id).join(', ') : l.uses.length ? l.uses.map(u => byId[u].title).join(', ') : l.note || '';
-list.innerHTML = Object.keys(WORLDS).map(k => `<h3>${esc(WORLDS[k].name)}<small>${esc(WORLDS[k].tag)}${k === 'A' ? ' (right column: the use cases that need it)' : ''}</small></h3><table>${LEVELS.filter(l => l.world === k).map(l =>
-  `<tr data-id="${l.id}"><td>${l.id}</td><td><b>${esc(l.title)}</b>${l.kind === 'ask' ? ` <span class="chip">${KIND[l.kind]}</span>` : ''}<br>${esc(l.scenario)}</td><td>${esc(third(l))}</td></tr>`).join('')}</table>`).join('');
+const third = l => l.features ? l.features.map(k => FEATURES[k][0]).join(', ') : l.uses.map(u => byId[u].title).join(', ');
+list.innerHTML = Object.keys(WORLDS).map(k => `<h3>${esc(WORLDS[k].name)}<small>${esc(WORLDS[k].tag)}</small></h3><table>${NODES.filter(l => l.world === k).map(l =>
+  `<tr data-id="${l.id}"><td>${l.num}</td><td><b>${l.kind === 'case' ? 'Overview' : esc(l.title)}</b>${l.built || l.kind === 'step' ? '' : ' <span class="chip">planned</span>'}<br>${esc(l.line)}</td><td>${esc(third(l))}</td></tr>`).join('')}</table>`).join('');
 list.addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) select(tr.dataset.id); });
 const vmap = document.getElementById('vmap'), vlist = document.getElementById('vlist');
 const view = isList => { document.body.classList.toggle('list', isList); vmap.setAttribute('aria-pressed', !isList); vlist.setAttribute('aria-pressed', isList); };
