@@ -1,11 +1,10 @@
 {
-  "name": "kernel-gauntlet",
+  "name": "kernel-speedrun",
   "version": "0.1.0",
   "private": true,
-  "description": "A level-by-level walk through Kernel's product. Personal project, not affiliated with Kernel.",
+  "description": "Demos of what you can do with Kernel, cloud browsers for AI agents. Personal project, not affiliated with Kernel.",
   "type": "module",
   "scripts": {
-    "level": "tsx",
     "typecheck": "tsc"
   },
   "license": "MIT",
@@ -20,6 +19,6 @@
     "typescript": "^7.0.2"
   },
   "workspaces": [
-    "use-cases/*/*"
+    "use-cases/*"
   ]
 }

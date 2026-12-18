@@ -1,6 +1,6 @@
 # Signup triage
 
-Part of the [Kernel gauntlet](../../../README.md): the PLG GTM use case. This folder is a complete project on its own.
+Part of [Kernel speedrun](../../README.md). This folder is a complete project on its own.
 
 Signup triage for self-serve products. When someone signs up with a work email, this reads their company's public website in a [Kernel](https://www.kernel.sh) cloud browser, works out what kind of customer they are, and drafts the first reply.
 
@@ -22,8 +22,8 @@ A personal project built on Kernel's public SDK. Not affiliated with Kernel.
 You need Node 20 or later, a Kernel API key ([dashboard.onkernel.com](https://dashboard.onkernel.com)) and an Anthropic API key ([console.anthropic.com](https://console.anthropic.com)).
 
 ```bash
-git clone https://github.com/Spencekeith/kernel-gauntlet.git
-cd kernel-gauntlet/use-cases/plg/signup-triage
+git clone https://github.com/Spencekeith/kernel-speedrun.git
+cd kernel-speedrun/use-cases/signup-triage
 npm install
 cp .env.example .env          # paste both keys into .env
 npm run triage -- --limit 3   # try three first
