@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mock shop</title>
+<link rel="stylesheet" href="/mock-portal/portal.css">
+<style>
+  #products { list-style: none; margin: 0 0 24px; padding: 0; }
+  #products li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #dfe5ee; }
+  #products span { flex: 1; }
+  #products button { width: auto; margin: 0; padding: 6px 12px; }
+  h2 { margin: 0 0 4px; font-size: 17px; }
+</style>
+</head>
+<body>
+<p class="mock">This is a mock shop for a demo. Nothing is sold. Don't enter a real card: it only takes the test number 4242 4242 4242 4242.</p>
+<main>
+  <h1>Mock shop</h1>
+  <p>Notebooks and pens that don't exist.</p>
+  <ul id="products"></ul>
+  <h2>Checkout</h2>
+  <p id="total">Your cart is empty.</p>
+  <form id="checkout">
+    <label for="name">Name on card</label>
+    <input id="name" autocomplete="off" required>
+    <label for="number">Card number</label>
+    <input id="number" autocomplete="off" inputmode="numeric" required>
+    <label for="expiry">Expiry (MM/YY)</label>
+    <input id="expiry" autocomplete="off" required>
+    <label for="cvc">Security code</label>
+    <input id="cvc" autocomplete="off" inputmode="numeric" required>
+    <button type="submit">Place order</button>
+  </form>
+  <p id="result" role="status"></p>
+  <p class="small">Part of <a href="/">Kernel speedrun</a>.</p>
+</main>
+<script type="module">
+// Everything happens in this page. Nothing typed here is sent or stored.
+const PRODUCTS = [
+  { id: 'notebook-dot', name: 'Dot grid notebook', cents: 1450 },
+  { id: 'notebook-lined', name: 'Lined notebook', cents: 1200 },
+  { id: 'pen-blue', name: 'Blue pen', cents: 350 },
+];
+const SHIPPING = 500;
+const TEST_CARD = '4242424242424242';
+const cart = []; // product ids
+const $ = (id) => document.getElementById(id);
+const money = (cents) => `$${(cents / 100).toFixed(2)}`;
+
+function total() {
+  const items = cart.reduce((sum, id) => sum + PRODUCTS.find((p) => p.id === id).cents, 0);
+  return items && items + SHIPPING;
+}
+
+function add(id) {
+  if (!PRODUCTS.some((p) => p.id === id)) throw new Error(`No product called ${id}`);
+  cart.push(id);
+  $('total').textContent = `${cart.length} item${cart.length > 1 ? 's' : ''}. Total with shipping: ${money(total())}`;
+  $('total').dataset.cents = total();
+}
+
+for (const p of PRODUCTS) {
+  const li = document.createElement('li');
+  const label = document.createElement('span');
+  label.textContent = `${p.name}, ${money(p.cents)}`;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Add';
+  button.onclick = () => add(p.id);
+  li.append(label, button);
+  $('products').append(li);
+}
+
+$('checkout').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const number = $('number').value.replace(/\s/g, '');
+  const problem = !cart.length ? 'Your cart is empty.'
+    : number !== TEST_CARD ? 'Declined. This mock shop only takes the test card.'
+    : !/^\d\d\/\d\d$/.test($('expiry').value) || !/^\d{3,4}$/.test($('cvc').value) ? 'Check the expiry and security code.'
+    : '';
+  $('result').textContent = problem || `Order MOCK-${Date.now() % 100000} placed: ${money(total())}, card ending ${number.slice(-4)}`;
+  if (!problem) { $('checkout').reset(); $('checkout').hidden = true; }
+});
+
+// WebMCP: the same shop, offered to agents as tools. Browsers without WebMCP skip this.
+// There is no tool for paying. The card goes in through the form.
+if (document.modelContext) {
+  await document.modelContext.registerTool({
+    name: 'search_products',
+    description: 'Search the shop by name. Returns matching products with their id and price in cents.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+    annotations: { readOnlyHint: true },
+    execute: async ({ query }) => ({ products: PRODUCTS.filter((p) => p.name.toLowerCase().includes(query.toLowerCase())) }),
+  });
+  await document.modelContext.registerTool({
+    name: 'add_to_cart',
+    description: 'Add one product to the cart by id. Returns the new total in cents, with shipping.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+    execute: async ({ id }) => { add(id); return { items: cart.length, total_cents: total() }; },
+  });
+}
+</script>
+</body>
+</html>
