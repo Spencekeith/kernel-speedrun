@@ -1,6 +1,6 @@
 # Kernel speedrun
 
-Demos of what you can do with [Kernel](https://www.kernel.sh), cloud browsers for AI agents: twelve building blocks, and three use cases built from them.
+Demos of what you can do with [Kernel](https://www.kernel.sh), cloud browsers for AI agents: twelve building blocks, and two use cases built from them.
 
 The map in `site/` shows how they connect: which Kernel features each building block uses, and which blocks each use case is built from.
 
@@ -34,8 +34,7 @@ Each one is a complete example for a specific kind of team.
 | Use case | What it does | Status |
 |---|---|---|
 | [Signup triage](use-cases/signup-triage) | Researches each new signup's company from its website and drafts the first reply | Built |
-| Claim status checks | Checks claim status on several payer portals each morning and collects the results in one table | Planned |
-| Make a purchase | Finds a product in a store and checks out, with a person approving the purchase | Planned |
+| [Claim status checks](use-cases/claim-status) | Checks claim status on several payer portals at once, and says so when it can't be sure | Built |
 
 Claim status runs against mock portals made for this repo and labeled as mocks. No real portals, credentials or patient data.
 
@@ -55,6 +54,6 @@ npx tsx building-blocks/browsers/run.ts
 - `lib/kernel.ts`: opens a browser, saves the recording and cleans up. Shared by the building blocks.
 - `use-cases/<name>/`: a complete project with its own `package.json`, `.env.example` and README. Copy the folder anywhere and it still runs.
 - `site/`: the map. `node site/dev.mjs` serves it at http://localhost:4173.
-- `site/mock-portal/`: the mock payer portal that Logins and claim status sign in to. Its account and claims are made up.
+- `site/mock-portal/`: the mock payer portals that Logins and claim status sign in to. Their account and claims are made up.
 
 Built with Claude Code. MIT licensed.

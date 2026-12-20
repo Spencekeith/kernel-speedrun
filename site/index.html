@@ -78,7 +78,7 @@
 <body>
 <header>
   <h1>Kernel speedrun</h1>
-  <p>Demos of what you can do with Kernel: twelve building blocks, and three use cases built from them.</p>
+  <p>Demos of what you can do with Kernel: twelve building blocks, and two use cases built from them.</p>
   <a id="repo" href="https://github.com/Spencekeith/kernel-speedrun" target="_blank" rel="noopener">GitHub ↗</a>
   <div class="toggle" role="group" aria-label="View">
     <button id="vmap" aria-pressed="true">Map</button><button id="vlist" aria-pressed="false">List</button>
@@ -103,9 +103,8 @@
 const REPO = 'https://github.com/Spencekeith/kernel-speedrun';
 const DOCS = 'https://www.kernel.sh/docs/';
 const WORLDS = {
-  claims: { name: 'Claim status checks', tag: 'for healthcare billing teams', cx: 190, cy: 185, w: 165, top: '#d7e2f3', l: '#a9bbd9', r: '#93a7c8' },
-  signups: { name: 'Signup triage', tag: 'for growth teams at software companies', cx: 540, cy: 145, w: 165, top: '#f4e5bd', l: '#d9c182', r: '#c7ad69' },
-  shop: { name: 'Make a purchase', tag: 'for teams building shopping agents', cx: 890, cy: 185, w: 165, top: '#f3d3ca', l: '#dba999', r: '#c99483' },
+  claims: { name: 'Claim status checks', tag: 'for healthcare billing teams', cx: 310, cy: 165, w: 165, top: '#d7e2f3', l: '#a9bbd9', r: '#93a7c8' },
+  signups: { name: 'Signup triage', tag: 'for growth teams at software companies', cx: 770, cy: 165, w: 165, top: '#f4e5bd', l: '#d9c182', r: '#c7ad69' },
   blocks: { name: 'Building blocks', tag: 'what Kernel can do, one short script each', cx: 540, cy: 540, w: 460, top: '#dcebe1', l: '#9cc4ad', r: '#84b097' },
 };
 // The sections Kernel's docs use, with a color for each.
@@ -158,17 +157,18 @@ const BLOCKS = [
 ];
 // Use cases. steps: [title, what happens, blocks it is made from]. asks: [question a customer asks, short answer].
 const CASES = [
-  { id: 'claim-status', world: 'claims', title: 'Claim status checks', label: 'Claim status',
-    line: 'Check claim status on several payer portals each morning and collect the results in one table. Runs against mock portals made for this project.',
+  { id: 'claim-status', world: 'claims', title: 'Claim status checks', label: 'Claim status', code: 'use-cases/claim-status',
+    line: 'Check claim status on several payer portals at once, and say "not checked" instead of guessing. Runs against mock portals made for this project.',
     steps: [
-      ['Start each morning', 'The run starts by itself, with the list of claims to check.', ['apps']],
-      ['Sign in to each portal', 'Each portal has its own login. Passwords stay out of the code and away from the model.', ['logins']],
-      ['Look up the claims', 'Portals are checked side by side, so one slow portal doesn\'t hold up the rest.', ['browsers', 'browser-pools']],
-      ['Handle a changed page', 'When a portal looks different and the script fails, an agent takes over that portal and the run is flagged.', ['computer-controls', 'telemetry']],
-      ['Collect the results', 'One table of claims, and a recording of each check.', ['live-view']],
+      ['Sign in to each portal', 'Kernel fills the login from a vault. Passwords stay out of the code and away from the model.', ['logins']],
+      ['Look up the claims', 'Each portal gets its own browser, and they run side by side. One failing doesn\'t stop the others.', ['browsers']],
+      ['Handle a changed page', 'If the column headings are different, the script stops. Claude says which column is which on the new page, and a person confirms it later.', []],
+      ['Check every row', 'A status is only reported if the claim\'s date and amount match the clinic\'s own list.', []],
+      ['Collect the results', 'One table of claims, with the reason for any that weren\'t checked and a recording of each portal.', ['live-view']],
     ],
     asks: [
-      ['What if a payer redesigns its portal?', 'The script fails for that portal, an agent finishes the job, and the run is flagged so someone can fix the script.'],
+      ['What if a payer redesigns its portal?', 'On the redesigned mock portal, the old script would have got 4 of 5 statuses wrong without an error. With the checks, none were wrong in five rounds, and one claim was left for a person.'],
+      ['What if a portal wants a code from someone\'s phone?', 'Its claims are reported as not checked, so someone knows to sign in by hand.'],
       ['Can it handle patient data?', 'Kernel documents HIPAA support on its Enterprise plan. This project uses made-up claims only.'],
       ['What if the payer has an API or a clearinghouse feed?', 'Use that. A browser is for the payers that have neither.'],
     ] },
@@ -182,19 +182,6 @@ const CASES = [
       ['Write the report', 'A table of accounts by tier, with the evidence and a draft reply for each. Nothing is sent.', []],
     ],
     asks: [['Can it look up the person who signed up?', 'It researches companies only, by design.']] },
-  { id: 'make-a-purchase', world: 'shop', title: 'Make a purchase', label: 'Make a purchase',
-    line: 'An agent finds a product in a store and checks out, with a person approving the purchase.',
-    steps: [
-      ['Say what you want', 'The request starts in a chat with the agent: the item, and the most you\'ll pay.', ['mcp-server']],
-      ['Find the item', 'The agent searches with the store\'s own tools if it has any, and uses the page itself if not.', ['webmcp', 'computer-controls']],
-      ['Fill the cart', 'It adds the item and goes as far as the checkout page.', ['computer-controls']],
-      ['A person approves', 'The run stops, shows the item and the total, and waits for someone to approve it.', ['live-view']],
-      ['Pay', 'The payment goes through without the model seeing the card.', ['payments']],
-    ],
-    asks: [
-      ['What if the store blocks automation?', 'Check whether the store allows agents first.'],
-      ['Who approves the purchase?', 'A person does, before every payment.'],
-    ] },
 ];
 // Map nodes. kind: block | case. (u, v) is the position on the island.
 // The blocks climb from the bottom corner, weaving right and left.
@@ -209,7 +196,6 @@ const BRIDGES = CASES.map(c => [BLOCKS.at(-1).id, c.id]); // where the sprite ju
 const DECOR = [
   ['claims',.16,.14,.4,.3,50,0,'#ffffff','#e9edf3','#d5dbe6','FAX?'], ['claims',.33,.19,.07,.2,3,50,'#d64545','#b93a3a','#b93a3a'], ['claims',.27,.255,.19,.07,3,50,'#d64545','#b93a3a','#b93a3a'],
   ['signups',.08,.26,.2,.2,32,0,'#fff','#ece8df','#d9d4c8','A'], ['signups',.28,.26,.2,.2,20,0,'#fff','#ece8df','#d9d4c8','B'], ['signups',.48,.26,.2,.2,9,0,'#fff','#ece8df','#d9d4c8','C'],
-  ['shop',.14,.14,.42,.28,46,0,'#fff7ef','#f6e4d3','#e3c5ae','OPEN'], ['shop',.14,.42,.42,.07,4,18,'#e8590c','#c94c0a','#c94c0a'],
 ];
 
 // ---- Drawing ----

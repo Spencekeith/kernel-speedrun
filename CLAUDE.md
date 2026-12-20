@@ -15,7 +15,7 @@ Demos of what you can do with Kernel, built on its public SDK: small building bl
 - `lib/kernel.ts`: opening, recording and closing a browser. Keep it small. The Kernel calls a block is about belong in its own `run.ts`, where a reader can see them.
 - `use-cases/<name>/`: standalone npm workspaces. Each solves a whole problem for one kind of customer. They never import from `lib/` or `building-blocks/`.
 - `site/index.html`: the map. All of its content is in the data block at the top of the script.
-- `site/mock-portal/` and `site/api/`: the mock payer portal. Its made-up account and claims are in `site/api/_claims.js`. Kernel's browsers can only reach the deployed copy.
+- `site/mock-portal/` and `site/api/`: three mock payer portals: one that works, one that's been redesigned (`b/`) and one that asks for a code (`c/`). Their made-up account and claims are in `site/api/_claims.js`. Kernel's browsers can only reach the deployed copy.
 
 ## Commands
 - `npm install` at the root installs everything
