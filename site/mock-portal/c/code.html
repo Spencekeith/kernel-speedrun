@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Enter your code · Mock payer C</title>
+<link rel="stylesheet" href="/mock-portal/portal.css">
+</head>
+<body>
+<p class="mock">This is a mock portal for a demo. No code is sent, and none will work.</p>
+<main>
+  <h1>Check your phone</h1>
+  <p>Enter the 6-digit code we sent to the number on file.</p>
+  <form method="get" action="/mock-portal/c/code">
+    <label for="code">Code</label>
+    <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" required>
+    <button type="submit">Continue</button>
+  </form>
+</main>
+</body>
+</html>

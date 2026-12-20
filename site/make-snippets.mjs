@@ -1,0 +1,92 @@
+// Copies the code and output shown on the map out of the building blocks, into snippets.js.
+//   node site/make-snippets.mjs           after changing a block's run.ts or README
+//   node site/make-snippets.mjs --check   fails if snippets.js is out of date
+import { readFile, writeFile } from 'node:fs/promises';
+
+// One entry per tab: [tab name, code, output].
+// code: [first line starts with, last line starts with] for each piece, from the block's run.ts,
+// or from lib/kernel.ts if 'lib' comes after them.
+// output: [some text from the sample output, first line, last line] from the block's README. The lines are optional.
+const PICKS = {
+  browsers: [
+    ['run.ts', [['const res = await kernel.browsers.playwright.execute', '});']], ['$ run.ts\n']],
+    ['--cdp', [['const remote = await chromium.connectOverCDP', "await page.goto(url"]], ['$ run.ts --cdp']],
+    ['--headless', [['const browser = await kernel.browsers.create', '});', 'lib']], ['$ run.ts --headless']],
+    ['--replay', [['const browser = await kernel.browsers.create', '});', 'lib'], ['await kernel.browsers.replays.stop', 'const video', 'lib']], ['$ run.ts --replay']],
+  ],
+  'site-access': [
+    ['run.ts', [['// `auto` means', "withBrowser(kernel, { block: 'site-access', create: { challenge"], ["withBrowser(kernel, { block: 'site-access', create: { extensions", "withBrowser(kernel, { block: 'site-access', create: { extensions"]], ['where the site sees']],
+    ['--challenge', [['create: {', '},'], ['// Nothing here touches', '}'], ['const reply = await', '`) as string;']], ['captcha_solve_result']],
+  ],
+  'egress-allowlists': [
+    ['run.ts', [['create: allowedHosts', 'create: allowedHosts'], ["results['page sends data", '`);'], ["results['script sends", "results['script sends"]], ['no allowlist  portal only']],
+  ],
+  logins: [
+    ['first run', [['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], ['not signed in, filling']],
+    ['second run', [['// save_changes writes', 'create: {'], ['let landed = await open', 'let landed = await open']], ['already signed in, from']],
+  ],
+  'computer-controls': [
+    ['run.ts', [['const runner = claude.beta', '});'], ['confirm: async', '},']], ['left_click {']],
+  ],
+  'live-view': [
+    ['run.ts', [['const browser = await kernel.browsers.create', '});', 'lib'], ['const watch = await', 'const watch = await'], ['async function waitForPerson', '}']]],
+  ],
+  telemetry: [
+    ['run.ts', [['telemetry: { browser:', 'telemetry: { browser:'], ['for await (const { event }', 'for await (const { event }']], ['what telemetry shows:']],
+    ['--history', [['const { groups } = await', '});']], ['runs in the last 30 days']],
+  ],
+  'browser-pools': [
+    ['create or acquire', [['await kernel.browserPools.create', 'await kernel.browserPools.create'], ['const fresh = await', 'const fresh = await'], ['const browser = await kernel.browserPools.acquire', 'const browser = await kernel.browserPools.acquire']], ['reuse: true ->', 'create a browser:', 'acquire from the pool:']],
+    ['four jobs, two browsers', [['await Promise.all(pages', '}));']], ['reuse: true ->', 'job 1 waited', 'job 3 waited']],
+    ['reuse: true or false', [['await inBrowser(first', 'await release(first, reuse)'], ['const next = await acquire', 'const cookies = await']], ['reuse: true ->', 'reuse: true', 'reuse: false']],
+  ],
+  apps: [
+    ['run.ts', [['const appPolicy', '};'], ['const { id } = await kernel.invocations', '});']], ['app deployed in']],
+  ],
+  webmcp: [
+    ['run.ts', [['const { tools } = await', 'return tools.filter'], ['const result = await kernel.browsers.webmcp', 'const result = await kernel.browsers.webmcp']], ['the shop offers']],
+  ],
+  'mcp-server': [
+    ['run.ts', [['const ALLOWED', 'const ALLOWED'], ['const { tools } = await', 'const allowed = tools'], ['const runner = new', '});']], ["Kernel's MCP server offers"]],
+  ],
+  'api-keys': [
+    ['run.ts', [['policy: {', '},'], ['const lookup = await', 'const lookup = await'], ['await kernel.apiKeys.delete(key.id);', 'console.log(`use it again']], ['look up an API key']],
+  ],
+  payments: [
+    ['run.ts', [['const FIELDS', '] as const;'], ['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], ['fill: completed']],
+    ['--stop-before-paying', [['const { products } = await callTool', 'const { products } = await callTool'], ['// Check the total on the page', "if (args.includes('--stop"]], ['stopping before paying']],
+  ],
+};
+
+// The lines from the one starting with `first` to the next one at the same indent starting with `last`.
+function cut(lines, first, last, where) {
+  const from = lines.findIndex((l) => l.trim().startsWith(first));
+  const indent = lines[from]?.search(/\S/);
+  const to = lines.findIndex((l, i) => i >= from && l.search(/\S/) === indent && l.trim().startsWith(last));
+  if (from < 0 || to < 0) throw new Error(`${where}: can't find "${first}" to "${last}"`);
+  return lines.slice(from, to + 1).map((l) => l.slice(indent)).join('\n');
+}
+
+const lib = (await readFile(new URL('../lib/kernel.ts', import.meta.url), 'utf8')).split('\n');
+const blocks = new URL('../building-blocks/', import.meta.url);
+const snippets = {};
+for (const [id, tabs] of Object.entries(PICKS)) {
+  const source = (await readFile(new URL(`${id}/run.ts`, blocks), 'utf8')).split('\n');
+  const readme = await readFile(new URL(`${id}/README.md`, blocks), 'utf8');
+  const fences = [...readme.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)].filter((m) => !m[1]).map((m) => m[2]);
+  snippets[id] = tabs.map(([name, pieces, sample]) => {
+    const code = pieces.map(([first, last, from]) => cut(from === 'lib' ? lib : source, first, last, id)).join('\n\n');
+    if (!sample) return { name, code };
+    const [text, first, last] = sample;
+    const fence = fences.find((f) => f.includes(text));
+    if (!fence) throw new Error(`${id}: no sample output in the README contains "${text}"`);
+    const output = first ? cut(fence.split('\n'), first, last, id) : fence.replace(/^\$ run\.ts.*\n/, '');
+    return { name, code, output };
+  });
+}
+
+const file = new URL('snippets.js', import.meta.url);
+const text = `// Made by make-snippets.mjs from the building blocks. Don't edit it here.\nconst SNIPPETS = ${JSON.stringify(snippets, null, 2)};\n`;
+if (process.argv.includes('--check')) {
+  if ((await readFile(file, 'utf8')) !== text) throw new Error('snippets.js is out of date. Run: node site/make-snippets.mjs');
+} else await writeFile(file, text);

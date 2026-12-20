@@ -4,9 +4,11 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
+    "allowJs": true,
     "types": ["node"],
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["lib", "toolbox"]
+  "include": ["lib", "building-blocks"],
+  "exclude": ["node_modules", "building-blocks/mcp-server/eve"]
 }

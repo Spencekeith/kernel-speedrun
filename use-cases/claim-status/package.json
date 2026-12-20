@@ -1,0 +1,25 @@
+{
+  "name": "claim-status",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Check claim status on several payer portals, and say so when a claim couldn't be checked",
+  "type": "module",
+  "scripts": {
+    "claims": "tsx src/index.ts",
+    "measure": "tsx src/measure.ts",
+    "measure:layouts": "tsx src/measure-layouts.ts",
+    "test": "tsx --test src/*.test.ts",
+    "typecheck": "tsc"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@onkernel/sdk": "^0.165.0",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

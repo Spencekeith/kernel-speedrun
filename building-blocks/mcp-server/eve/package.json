@@ -1,0 +1,22 @@
+{
+  "name": "kernel-eve-agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "eve dev",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "ai": "^7.1.4",
+    "eve": "^1.20.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

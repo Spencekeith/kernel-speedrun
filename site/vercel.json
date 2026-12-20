@@ -1,3 +1,12 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/mock-portal/sign-in", "destination": "/api/mock-portal" },
+    { "source": "/mock-portal/claims", "destination": "/api/mock-portal" },
+    { "source": "/mock-portal/claims.csv", "destination": "/api/mock-portal-csv" },
+    { "source": "/mock-portal/b/sign-in", "destination": "/api/mock-portal-b" },
+    { "source": "/mock-portal/b/claims", "destination": "/api/mock-portal-b" },
+    { "source": "/mock-portal/c/sign-in", "destination": "/api/mock-portal-c" },
+    { "source": "/mock-portal/c/claims", "destination": "/api/mock-portal-c" }
+  ]
 }

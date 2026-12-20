@@ -1,0 +1,26 @@
+# Part of building-blocks/api-keys. Uses Kernel without storing a key in GitHub.
+# Skipped until the repository variable KERNEL_FEDERATION_RULE_ID is set. The ID isn't a secret.
+name: workload-identity
+on:
+  push:
+    paths: [building-blocks/api-keys/**, .github/workflows/workload-identity.yml]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # lets the job ask GitHub for a signed token
+  contents: read
+
+jobs:
+  open-a-page:
+    if: vars.KERNEL_FEDERATION_RULE_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      KERNEL_FEDERATION_RULE_ID: ${{ vars.KERNEL_FEDERATION_RULE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx tsx building-blocks/api-keys/workload-identity.ts
