@@ -1,5 +1,5 @@
 // "Deep dive". When the first read leaves the answer unclear, a computer-use model
-// browses the company's site by sight: it gets screenshots and works the mouse and
+// browses the company's site like a person would: it gets screenshots and works the mouse and
 // keyboard through Kernel's computer controls. Every page it lands on is read as text
 // too, so anything it finds can be quoted and checked like the rest of the evidence.
 import Kernel from '@onkernel/sdk';

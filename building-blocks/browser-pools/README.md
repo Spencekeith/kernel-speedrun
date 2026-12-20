@@ -44,6 +44,6 @@ what the next user finds
 - **Use `reuse: false` when jobs belong to different people.** Otherwise the next person can get the last person's login.
 - `reuse: false` has a cost: the replacement took about a minute here. Size the pool for that.
 - Pools fill slowly. Most accounts can add 25% of the pool's size per minute, so create the pool when you deploy, not when a job arrives.
-- Every browser in the pool counts toward your limit of browsers at once, used or not. Idle ones aren't billed.
+- Every browser in the pool counts toward your concurrent browser limit, whether it's in use or not. Idle ones aren't billed.
 - An acquired browser that sits idle past `timeout_seconds` is taken back. Set it longer than the longest pause in a job.
 - For a plain headless browser, creating one on demand can be just as fast. Pools help most when browsers have settings that slow their start, or when many jobs arrive at once.

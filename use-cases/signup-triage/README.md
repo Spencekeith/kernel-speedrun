@@ -13,8 +13,8 @@ A personal project built on Kernel's public SDK. Not affiliated with Kernel.
 1. **Sorts the email.** Personal addresses (Gmail and similar) go to self-serve with no research. The tool never looks up the person.
 2. **Reads the company site.** Homepage first, then a handful of other pages and up to two engineering job posts. Either a script follows the usual links (product, customers, docs, careers), or the model chooses which pages to open. If a site returns nothing, it retries once with Kernel's stealth mode and records that it was needed.
 3. **Pulls quotes.** It searches the pages for the phrases listed in your rubric and keeps the sentence around each match.
-4. **Classifies and tiers.** A model reads the pages against your rubric and returns the customer type, a tier, what to lead with and a draft reply.
-5. **Looks closer when it's unsure.** Optionally, a computer-use agent browses the site by sight, with mouse and keyboard, for accounts the first read couldn't settle. Then the account is assessed again.
+4. **Sorts by fit.** A model reads the pages against your rubric and returns the customer type, a tier, what to lead with and a draft reply.
+5. **Looks closer when it's unsure.** Optionally, a computer-use agent browses the site from screenshots, with mouse and keyboard, for accounts the first read couldn't settle. Then the account is assessed again.
 6. **Writes a report.** A web page with a table of accounts grouped by tier. Each row opens to show the evidence and the draft.
 
 ## Quick start
@@ -42,7 +42,7 @@ open out/report.html
 | What makes a signup valuable | The questions that separate a great customer from a poor one |
 | Customer types | One `### Name` per type, with what to lead with. These names appear in the report. |
 | Not a fit | Who should be left alone |
-| Tiers | `### A`, `### B`, `### C`, each with its bar. Add a label of your own with `### A: Call today`. |
+| Tiers | `### A`, `### B`, `### C`, each with what it takes to get that tier. Add a label of your own with `### A: Call today`. |
 | Reply | Who the draft is from, how long, and the voice |
 | Settings | How the tool reads each site. See below. |
 | Signals to look for | Optional. A label, then phrases to search for. |
@@ -70,7 +70,7 @@ These live in the `## Settings` section of the rubric, one per line.
 
 ### The deep dive
 
-The first read is a fixed script: fast, cheap and the same every time. The deep dive is a real agent. A computer-use model gets screenshots of a Kernel browser and works the mouse and keyboard through Kernel's computer controls. It is told what is still unclear and goes looking for pages that settle it.
+The first read is usually a fixed script, which is fast and cheap. The deep dive uses an agent. A computer-use model gets screenshots of a Kernel browser and works the mouse and keyboard through Kernel's computer controls. It is told what is still unclear and goes looking for pages that settle it.
 
 Every page the agent lands on is also read as text, so anything it finds is quoted and checked like the rest of the evidence. The account is then assessed again, and the report says whether the result changed.
 
@@ -95,14 +95,14 @@ Everything lands in `out/`:
 - `pages/`: the raw text the tool read from each site
 - `results.json`: the saved results. `npm run report` rebuilds `report.html` from it without reading the sites again.
 
-## How it stays honest
+## How it checks the model's work
 
 - **Quotes are checked.** The model has to return the sentences it relied on. Each one is matched word for word against the page text, and any that don't match are dropped and counted in a note on that account.
 - **No A without a quote.** If the model gives a top tier and no supporting quote is found on the page, the account is held at B.
 - **Tiers are a priority order.** Every company gets a draft reply, except ones classed as not a fit.
 - **It says when it doesn't know.** Thin evidence gets "Unknown" or a lower tier with low confidence.
-- **It drafts and never sends.**
-- **The agent's notes are leads, not evidence.** Only text from pages it actually opened can be quoted.
+- **It doesn't send anything.** It only writes drafts.
+- **The agent's notes can't be quoted.** Only text from pages it opened can.
 
 ## Limits
 
@@ -120,7 +120,7 @@ Everything lands in `out/`:
 - `src/llm.ts`: the shared "ask the model for JSON" call
 - `src/rubric.ts`: reads `rubric.md`
 - `src/evidence.ts`: the phrase search
-- `src/assess.ts`: the model call and the fixed honesty rules
+- `src/assess.ts`: the model call and the checks on its answer
 - `src/triage.ts`: `triageSignup(email)`, the one function a signup webhook would call
 - `src/report.ts`: the web report
 - `src/index.ts`: runs a list and writes the output

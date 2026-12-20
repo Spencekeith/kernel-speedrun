@@ -1,4 +1,4 @@
-// Browsers: start a cloud browser, open a page, read something back.
+// Browsers: start a cloud browser, open a page, get its title.
 //
 //   npx tsx building-blocks/browsers/run.ts [url]   the script runs next to the browser
 //   add --cdp       Playwright on this machine, driving the browser over CDP

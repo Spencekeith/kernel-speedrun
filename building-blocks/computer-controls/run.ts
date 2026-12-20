@@ -1,4 +1,4 @@
-// Computer controls: Claude works a website by sight, with a mouse and a keyboard.
+// Computer controls: Claude uses a website from screenshots, with a mouse and keyboard.
 // It signs in to the mock payer portal and reports the claims that haven't been paid.
 //
 //   npx tsx building-blocks/computer-controls/run.ts <site>

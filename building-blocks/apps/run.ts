@@ -1,4 +1,4 @@
-// Apps: run a script on Kernel instead of on your machine, and start it with a key that can do little else.
+// Apps: run a script on Kernel instead of on your machine, and start it with a key that can't do much else.
 //
 //   npx tsx building-blocks/apps/run.ts <site>
 //

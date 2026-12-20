@@ -52,6 +52,6 @@ To use the MCP server in an app such as Claude Code or Cursor, see [Kernel's set
 
 - **Choose which tools the agent gets.** The server also offers tools that create API keys, manage payment cards and run commands. An agent with your full key and every tool can do anything you can.
 - Limit the key as well. [Apps](../apps) shows how.
-- Web pages can contain text meant to trick an agent. The fewer tools it has, the less that can do.
+- Web pages can contain text meant to trick an agent. The fewer tools it has, the less damage that can do.
 - The tools ask the model to say why it's making each call, and Kernel uses that for product analytics. Keep private details out of the task.
 - In the Eve agent, everyone who uses it shares one Kernel key.

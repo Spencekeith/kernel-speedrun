@@ -25,7 +25,7 @@ await withBrowser(kernel, { block: 'live-view', replay: true }, async (browser) 
     console.log(`watch only: ${watch.url}`);
     console.log(`\nStuck at a login page. Open the live view link and sign in. Waiting up to ${MINUTES} minutes.`);
     await waitForPerson();
-    console.log('signed in by a person, carrying on');
+    console.log('someone signed in, carrying on');
   }
 
   const claims = await run<Record<string, string>[]>(`

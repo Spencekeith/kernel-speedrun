@@ -1,6 +1,6 @@
 # Computer controls
 
-Claude works a website by sight: it looks at screenshots and uses the mouse and keyboard. It signs in to a mock payer portal and reports the claims that haven't been paid.
+Claude uses a website the way a person would: it looks at the screen and uses the mouse and keyboard. It signs in to a mock payer portal and reports the claims that haven't been paid.
 
 **Features used:** [Computer controls](https://www.kernel.sh/docs/browsers/computer-controls.md), [Browser REPL](https://www.kernel.sh/docs/browsers/repl.md)
 
@@ -14,7 +14,29 @@ It uses the mock payer portal in `site/mock-portal`. Kernel's browsers run in th
 npx tsx building-blocks/computer-controls/run.ts https://your-site.vercel.app
 ```
 
-The script prints each action as Claude takes it, then Claude's answer, then whether the answer matches the page. The video is saved to `replays/`.
+The script prints each action as Claude takes it, then Claude's answer, then whether the answer matches the page. The video is saved to `replays/`. One run printed:
+
+```
+  screenshot {}
+  left_click {"coordinate":[640,241]}
+  type {"text":"billing@clinic.example"}
+  left_click {"coordinate":[640,326]}
+  type {"text":"{{password}}"}
+  left_click {"coordinate":[640,391]}
+  wait {"duration":2}
+  screenshot {}
+
+Both steps worked. Sign-in succeeded: the page now shows the Claims table under "Signed in as billing@clinic.example". The table has five claims, and three of them haven't been paid:
+
+MCK-10432 — In review — Received 2026-11-10
+MCK-10440 — Denied — Missing referral number
+MCK-10452 — Pending information — Records requested 2026-11-30
+
+The other two, MCK-10431 and MCK-10447, are marked Paid. The banner says this is a mock portal and the payer and claims are made up.
+
+3 turns, 10298 tokens in, 5047 from cache, 440 out
+checked: all 3 unpaid claims are in the answer
+```
 
 ## How it works
 

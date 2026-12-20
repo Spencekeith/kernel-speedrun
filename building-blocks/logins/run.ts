@@ -54,7 +54,7 @@ async function vaultAndProfile() {
         await page.waitForLoadState('domcontentloaded');
         return page.url();
       `);
-      if (landed !== claimsUrl) throw new Error('The portal turned the login down. Run with --reset, then try the password again.');
+      if (landed !== claimsUrl) throw new Error('The portal rejected the login. Run with --reset, then try the password again.');
       console.log('signed in');
     }
     console.table(await readClaims(browser.session_id), COLUMNS);

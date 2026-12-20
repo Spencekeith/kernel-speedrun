@@ -99,7 +99,7 @@ Deep dive steps: 20
 - Page wait seconds: how long to let a page load before reading it.
 - Stealth: `when blocked` retries with Kernel's stealth mode if a site returns nothing.
   `always` uses it from the start. `never` turns it off.
-- Deep dive: sends a computer-use agent to browse the site by sight, with mouse and
+- Deep dive: sends a computer-use agent to browse the site from screenshots, with mouse and
   keyboard, when the first read leaves the answer unclear. `off`, `low confidence`
   (only accounts the model was unsure about) or `all`. It is slower and costs more.
 - Deep dive steps: the most actions the agent may take on one site.

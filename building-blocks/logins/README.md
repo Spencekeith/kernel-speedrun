@@ -14,6 +14,22 @@ npx tsx building-blocks/logins/run.ts https://your-site.vercel.app
 
 The first run prints a link to a form hosted by Kernel. Enter the mock account from [`site/api/_claims.js`](../../site/api/_claims.js), and the script carries on. Run it again and it goes straight to the claims.
 
+With the login already in the vault, the first run printed this, then the claims:
+
+```
+not signed in, filling the login from the vault
+fill: completed
+signed in
+```
+
+The second run:
+
+```
+already signed in, from the saved profile
+```
+
+To try the other way, or to clean up:
+
 ```bash
 npx tsx building-blocks/logins/run.ts https://your-site.vercel.app --managed   # Kernel runs the login
 npx tsx building-blocks/logins/run.ts --reset                                  # delete what the script saved
@@ -34,7 +50,7 @@ If the portal's session has expired, the next run fills the login again from the
 |---|---|---|
 | Who runs the login | Your script or agent | Kernel |
 | When the session expires | You sign in again | Kernel tries to. It isn't guaranteed. |
-| Suits | Control over each step, or a login in the middle of a task | Many accounts you don't want to write login code for |
+| Good for | Control over each step, or a login in the middle of a task | Many accounts you don't want to write login code for |
 
 They keep separate logins, so trying both here means entering the password twice. A real project would normally pick one. Managed auth's sign-in link opens only once: if you close the page, run the script again for a new link.
 

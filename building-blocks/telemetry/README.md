@@ -23,7 +23,13 @@ old password: failed
     /mock-portal?error=1
 ```
 
-`--history` counts the results of every run in the last 30 days. New reports take about 75 minutes to show up there.
+`--history` counts the results of every run in the last 30 days. New reports take about 75 minutes to show up there. After one run of the script above:
+
+```
+runs in the last 30 days, by result (new reports take about 75 minutes to show up)
+  failed: 1
+  succeeded: 1
+```
 
 ## How it works
 

@@ -1,6 +1,6 @@
 # Payments
 
-Buys one item in a mock shop. Kernel types the card into the checkout from a vault, so whatever drives the browser is never handed the card number.
+Makes a purchase in a mock shop. Kernel fills in the card from a vault, so the agent or script driving the browser is never given the card number.
 
 The shop is fake, and so is the card: it's the public test number 4242 4242 4242 4242, which can't be charged.
 

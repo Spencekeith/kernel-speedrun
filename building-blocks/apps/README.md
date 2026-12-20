@@ -1,6 +1,6 @@
 # Apps
 
-Runs a script on Kernel instead of on your machine. The script signs in to the mock payer portal, downloads the claims as a CSV and returns the file. It is started with a key that can do little else.
+Runs a script on Kernel instead of on your machine. The script signs in to the mock payer portal, downloads the claims as a CSV and returns the file. The API key that starts it can't do much else.
 
 **Features used:** [Apps](https://www.kernel.sh/docs/apps/develop.md), [File I/O](https://www.kernel.sh/docs/browsers/file-io.md), [API key permissions](https://www.kernel.sh/docs/info/api-key-permissions.md)
 
@@ -39,7 +39,7 @@ There are two files. `app/app.ts` runs on Kernel. `run.ts` runs on your machine.
 ## Before you use this for real
 
 - The browser's files are gone once the browser is deleted. Read them first.
-- A limited key gets an empty list when it lists things it can't see, not an error. Don't read "no vaults" as "there are no vaults".
+- If a limited key lists something it doesn't have permission to see, it gets an empty list, not an error. So an empty list of vaults doesn't mean there are none.
 - The permissions here cover every browser in the Kernel project, not only the ones this app opens. Keep apps that shouldn't affect each other in separate projects.
 - Without `async: true`, a run is cut off after 100 seconds.
 - Returning the file works for a small CSV. Send large ones to your own storage.

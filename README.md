@@ -1,8 +1,8 @@
 # Kernel speedrun
 
-Demos of what you can do with [Kernel](https://www.kernel.sh), cloud browsers for AI agents: ten building blocks, and three use cases made from them.
+Demos of what you can do with [Kernel](https://www.kernel.sh), cloud browsers for AI agents: ten building blocks, and three use cases built from them.
 
-The map in `site/` shows how they connect: which Kernel features each building block uses, and which blocks each use case is made from.
+The map in `site/` shows how they connect: which Kernel features each building block uses, and which blocks each use case is built from.
 
 A personal project built on Kernel's public SDK. Not affiliated with Kernel.
 
@@ -13,25 +13,25 @@ Each one shows what one part of Kernel can do, in a short script you can read in
 | Building block | Kernel features | Status |
 |---|---|---|
 | [Browsers](building-blocks/browsers) | Browsers, Playwright execution | Built |
-| Site access | Site access, Web Bot Auth, config registry | Planned |
+| Site access | Site access, Web Bot Auth | Planned |
 | [Logins](building-blocks/logins) | Profiles, vaults, managed auth | Built |
 | [Computer controls](building-blocks/computer-controls) | Computer controls, browser REPL | Built |
 | [Live view and replays](building-blocks/live-view) | Live view, replays | Built |
-| [Telemetry and reports](building-blocks/telemetry) | Telemetry, agent reports | Built |
+| [Telemetry and reports](building-blocks/telemetry) | Browser telemetry, agent reports | Built |
 | [Browser pools](building-blocks/browser-pools) | Browser pools | Built |
-| [Apps](building-blocks/apps) | Apps, file I/O, API key scopes | Built |
+| [Apps](building-blocks/apps) | Apps, file I/O, API key permissions | Built |
 | [MCP server and Eve](building-blocks/mcp-and-eve) | MCP server, Eve | Built |
 | [Payments](building-blocks/payments) | Payments, WebMCP | Built |
 
 ## Use cases
 
-Each one solves a whole problem for a particular kind of customer.
+Each one is a complete example for a specific kind of team.
 
 | Use case | What it does | Status |
 |---|---|---|
 | [Signup triage](use-cases/signup-triage) | Researches each new signup's company from its website and drafts the first reply | Built |
 | Claim status checks | Checks claim status on several payer portals each morning and collects the results in one table | Planned |
-| Find and buy one item | Finds a product in a store and checks out, with a person approving the purchase | Planned |
+| Make a purchase | Finds a product in a store and checks out, with a person approving the purchase | Planned |
 
 Claim status runs against mock portals made for this repo and labeled as mocks. No real portals, credentials or patient data.
 

@@ -1,6 +1,6 @@
 # Browsers
 
-Start a browser in Kernel's cloud, open a page and read something back.
+Start a browser in Kernel's cloud, open a page and get its title.
 
 **Features used:** [Browsers](https://www.kernel.sh/docs/browsers/platform.md), [Playwright execution](https://www.kernel.sh/docs/browsers/playwright-execution.md)
 
@@ -16,6 +16,33 @@ npx tsx building-blocks/browsers/run.ts --replay     # save an MP4 to replays/
 ```
 
 Add a URL to open something other than example.com.
+
+One run of each printed:
+
+```
+$ run.ts
+browser ... ready in 349 ms (headful)
+[playwright next to the browser] Example Domain (https://example.com/) in 937 ms
+```
+
+```
+$ run.ts --cdp
+browser ... ready in 321 ms (headful)
+[cdp from this machine] Example Domain (https://example.com/) in 636 ms
+```
+
+```
+$ run.ts --headless
+browser ... ready in 365 ms (headless)
+[playwright next to the browser] Example Domain (https://example.com/) in 1035 ms
+```
+
+```
+$ run.ts --replay
+browser ... ready in 730 ms (headful)
+[playwright next to the browser] Example Domain (https://example.com/) in 1121 ms
+replay: replays/browsers-2026-12-20T00-20-13-135Z.mp4
+```
 
 ## How it works
 
