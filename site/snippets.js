@@ -1,0 +1,105 @@
+// Made by make-snippets.mjs from the building blocks. Don't edit it here.
+const SNIPPETS = {
+  "browsers": [
+    {
+      "name": "run.ts",
+      "code": "const res = await kernel.browsers.playwright.execute(browser.session_id, {\n  code: `\n    await page.goto(${JSON.stringify(url)}, { waitUntil: 'domcontentloaded' });\n    return { title: await page.title(), url: page.url() };\n  `,\n  timeout_sec: 60,\n});",
+      "output": "browser ... ready in 349 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 937 ms"
+    },
+    {
+      "name": "--cdp",
+      "code": "const remote = await chromium.connectOverCDP(browser.cdp_ws_url);\nconst context = remote.contexts()[0] ?? (await remote.newContext());\nconst page = context.pages()[0] ?? (await context.newPage());\nawait page.goto(url, { waitUntil: 'domcontentloaded' });",
+      "output": "browser ... ready in 321 ms (headful)\n[cdp from this machine] Example Domain (https://example.com/) in 636 ms"
+    },
+    {
+      "name": "--headless",
+      "code": "const browser = await kernel.browsers.create({\n  headless: opts.headless ?? false,\n  start_replay: opts.replay ?? false,\n  timeout_seconds: opts.timeoutSeconds ?? 300,\n  tags: { app: 'kernel-speedrun', block: opts.block },\n  ...opts.create,\n});",
+      "output": "browser ... ready in 365 ms (headless)\n[playwright next to the browser] Example Domain (https://example.com/) in 1035 ms"
+    },
+    {
+      "name": "--replay",
+      "code": "const browser = await kernel.browsers.create({\n  headless: opts.headless ?? false,\n  start_replay: opts.replay ?? false,\n  timeout_seconds: opts.timeoutSeconds ?? 300,\n  tags: { app: 'kernel-speedrun', block: opts.block },\n  ...opts.create,\n});\n\nawait kernel.browsers.replays.stop(replayId, { id_or_name: browser.session_id });\nconst video = await kernel.browsers.replays.download(replayId, { id_or_name: browser.session_id });",
+      "output": "browser ... ready in 730 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 1121 ms\nreplay: replays/browsers-2026-12-20T00-20-13-135Z.mp4"
+    }
+  ],
+  "logins": [
+    {
+      "name": "first run",
+      "code": "const result = await kernel.vaults.items.performOperation(ITEM, {\n  id_or_name: vaultId,\n  type: 'fill',\n  browser_id: browserId,\n  page_url: loginUrl, // must match the open page exactly\n  fields: [\n    { field: 'email', selector: '#email' },\n    { field: 'password', selector: '#password' },\n  ],\n}, { maxRetries: 0 }); // it types into a live form, so never retry blindly",
+      "output": "not signed in, filling the login from the vault\nfill: completed\nsigned in"
+    },
+    {
+      "name": "second run",
+      "code": "// save_changes writes cookies back to the profile when the browser is deleted.\ncreate: { vaults: [{ id: vault.id }], profile: { name: NAME, save_changes: true } },\n\nlet landed = await open(browser.session_id, claimsUrl);",
+      "output": "already signed in, from the saved profile"
+    }
+  ],
+  "computer-controls": [
+    {
+      "name": "run.ts",
+      "code": "const runner = claude.beta.messages.toolRunner({\n  model: MODEL,\n  max_tokens: 8000,\n  max_iterations: MAX_TURNS,\n  cache_control: { type: 'ephemeral' }, // each turn resends the whole conversation, so cache it\n  tools: [computer],\n  messages: [{ role: 'user', content: TASK }],\n});\n\nconfirm: async ({ member, input }) => {\n  const typing = member === 'type' || member === 'key';\n  const allowed = !typing || (await repl('repl.write(String(await onPortal()))')) === 'true';\n  console.log(`  ${allowed ? '' : 'refused: '}${member} ${JSON.stringify(input)}`);\n  return allowed;\n},",
+      "output": "  screenshot {}\n  left_click {\"coordinate\":[640,241]}\n  type {\"text\":\"billing@clinic.example\"}\n  left_click {\"coordinate\":[640,326]}\n  type {\"text\":\"{{password}}\"}\n  left_click {\"coordinate\":[640,391]}\n  wait {\"duration\":2}\n  screenshot {}\n\nBoth steps worked. Sign-in succeeded: the page now shows the Claims table under \"Signed in as billing@clinic.example\". The table has five claims, and three of them haven't been paid:\n\nMCK-10432 — In review — Received 2026-11-10\nMCK-10440 — Denied — Missing referral number\nMCK-10452 — Pending information — Records requested 2026-11-30\n\nThe other two, MCK-10431 and MCK-10447, are marked Paid. The banner says this is a mock portal and the payer and claims are made up.\n\n3 turns, 10298 tokens in, 5047 from cache, 440 out\nchecked: all 3 unpaid claims are in the answer"
+    }
+  ],
+  "live-view": [
+    {
+      "name": "run.ts",
+      "code": "const browser = await kernel.browsers.create({\n  headless: opts.headless ?? false,\n  start_replay: opts.replay ?? false,\n  timeout_seconds: opts.timeoutSeconds ?? 300,\n  tags: { app: 'kernel-speedrun', block: opts.block },\n  ...opts.create,\n});\n\nconst watch = await kernel.browsers.liveView.create(browser.session_id, { scope: 'read', ttl_seconds: MINUTES * 60 });\n\nasync function waitForPerson() {\n  const deadline = Date.now() + MINUTES * 60_000;\n  while (Date.now() < deadline) {\n    const there = await run<boolean>(`return page.waitForURL(${JSON.stringify(claimsUrl)}, { timeout: 20000 }).then(() => true, () => false);`);\n    if (there) return;\n  }\n  throw new Error('Nobody signed in, so the script gave up.');\n}"
+    }
+  ],
+  "telemetry": [
+    {
+      "name": "run.ts",
+      "code": "telemetry: { browser: { page: { enabled: true }, system: { enabled: true } } },\n\nfor await (const { event } of kernel.browsers.telemetry.events(sessionId, { since: since.toISOString(), limit: 100 })) {",
+      "output": "old password: failed\n  what the script knew: locator.waitFor: Timeout 8000ms exceeded.\n  what telemetry shows:\n    /mock-portal\n    /mock-portal?error=1"
+    },
+    {
+      "name": "--history",
+      "code": "const { groups } = await kernel.reports.query({\n  type: 'task.result',\n  task_filter: { metadata: LABEL },\n  group_by: ['data.result'],\n  aggregate: { operation: 'count_distinct', field: 'task_id' },\n  occurred_after: new Date(now - 30 * DAY).toISOString(),\n  occurred_before: new Date(now).toISOString(),\n});",
+      "output": "runs in the last 30 days, by result (new reports take about 75 minutes to show up)\n  failed: 1\n  succeeded: 1"
+    }
+  ],
+  "browser-pools": [
+    {
+      "name": "create or acquire",
+      "code": "await kernel.browserPools.create({ name: POOL, size: SIZE, timeout_seconds: IDLE_LIMIT, ...SETTINGS });\n\nconst fresh = await kernel.browsers.create({ timeout_seconds: IDLE_LIMIT, ...SETTINGS });\n\nconst browser = await kernel.browserPools.acquire(POOL, { acquire_timeout_seconds: 90 });",
+      "output": "create a browser:      1.15 s\nacquire from the pool: 0.15 s"
+    },
+    {
+      "name": "four jobs, two browsers",
+      "code": "await Promise.all(pages.map(async (url, i) => {\n  const started = performance.now();\n  const id = await acquire();\n  const waited = seconds(started);\n  try {\n    const title = await inBrowser(id, `await page.goto(${JSON.stringify(url)}); return page.title()`);\n    console.log(`  job ${i + 1} waited ${waited} for browser ${id.slice(0, 6)}: ${title}`);\n  } finally {\n    await release(id, true);\n  }\n}));",
+      "output": "job 1 waited 0.14 s for browser f75i2v: Example Domain\njob 4 waited 0.26 s for browser uovktd: Internet Assigned Numbers Authority\njob 2 waited 2.00 s for browser f75i2v: Example Domain\njob 3 waited 3.92 s for browser f75i2v: Example Domain"
+    },
+    {
+      "name": "reuse: true or false",
+      "code": "await inBrowser(first, `await context.addCookies([{ name: 'user', value: 'first', url: 'https://example.com' }])`);\nawait release(first, reuse);\n\nconst next = await acquire();\nconst waited = seconds(started);\nconst cookies = await inBrowser(next, `return (await context.cookies('https://example.com')).map((c) => c.name + '=' + c.value)`) as string[];",
+      "output": "reuse: true -> user=first (waited 0.14 s)\nreuse: false -> no cookies (waited 58.06 s)"
+    }
+  ],
+  "apps": [
+    {
+      "name": "run.ts",
+      "code": "const appPolicy = { statements: ['browsers:create', 'browsers:use', 'browsers:delete', 'invocations:write'].map(allow) };\n// Whoever starts the app needs everything the app can do, plus the right to start it and follow it.\nconst starterPolicy = { statements: [...appPolicy.statements, ...['invocations:create', 'invocations:read', 'deployments:read'].map(allow)] };\n\nconst limited = await kernel.apiKeys.create({\n  name: `speedrun-apps-${Date.now()}`,\n  project_id: project,\n  expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),\n  policy: starterPolicy,\n});\n\nconst { id } = await starter.invocations.create({\n  app_name: APP,\n  action_name: 'download-claims',\n  version: VERSION,\n  async: true, // runs up to 15 minutes; without this the limit is 100 seconds\n  payload: JSON.stringify({ site }),\n});",
+      "output": "app deployed in 18 s\nthe app downloaded /home/kernel/Downloads/claims.csv\n\nclaim,service_date,billed,status,note\nMCK-10431,2026-11-03,240.00,Paid,Paid 2026-11-24\n...\n\nthe same key, asked to look up an API key: refused (403)\nkey deleted\ndeployment deleted"
+    }
+  ],
+  "mcp-and-eve": [
+    {
+      "name": "run.ts",
+      "code": "const ALLOWED = ['manage_browsers', 'execute_playwright_code'];\n\nconst { tools } = await mcp.listTools();\nconst allowed = tools.filter((tool) => ALLOWED.includes(tool.name));\n\nconst runner = new Anthropic().beta.messages.toolRunner({\n  model: MODEL,\n  max_tokens: 8000,\n  max_iterations: MAX_TURNS,\n  cache_control: { type: 'ephemeral' }, // the tool descriptions are long and resent each turn, so cache them\n  tools: mcpTools(allowed, { callTool }),\n  messages: [{ role: 'user', content: TASK }],\n});",
+      "output": "Kernel's MCP server offers 37 tools. Claude gets 2: manage_browsers, execute_playwright_code\n\n  manage_browsers create\n  execute_playwright_code if (!page.url().includes('travel_2')) await page.goto('https://books.tosc...\n  manage_browsers delete\n\nThe Road to Little Dribbling: Adventures of an American in Britain (Notes From a Small Island #2) — £23.21\n\nchecked: that is the cheapest one"
+    }
+  ],
+  "payments": [
+    {
+      "name": "run.ts",
+      "code": "const FIELDS = [\n  { field: 'billing_name', selector: '#name' },\n  { field: 'number', selector: '#number' },\n  { field: 'expiration', format: 'MM/YY', selector: '#expiry' },\n  { field: 'cvc', selector: '#cvc' },\n] as const;\n\nconst result = await kernel.vaults.items.performOperation('card', {\n  id_or_name: vault.id, type: 'fill', browser_id: browser, page_url, fields: [...FIELDS],\n}, { maxRetries: 0 });",
+      "output": "found 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nwhat Kernel gives back about the card: {\"brand\":\"visa\",\"last4\":\"4242\"}\nfill: completed\nthe shop says: Order MOCK-25937 placed: $17.00, card ending 4242\nthe same card on example.com: refused (403 destination is not authorized; no fields were written. ...)\nvault deleted"
+    },
+    {
+      "name": "--stop-before-paying",
+      "code": "const { products } = await callTool(browser, 'search_products', { query: WANT }) as { products: { id: string; name: string; cents: number }[] };\n\n// Check the total on the page itself, not what the tool said, before there is a card to spend.\nconst cents = Number(await run(browser, `return page.locator('#total').getAttribute('data-cents')`));\nif (!(cents > 0 && cents <= MAX_CENTS)) throw new Error(`The total is ${dollars(cents)}. The limit is ${dollars(MAX_CENTS)}.`);\nconsole.log(`total with shipping: ${dollars(cents)}, under the ${dollars(MAX_CENTS)} limit`);\nif (args.includes('--stop-before-paying')) return console.log('stopping before paying');",
+      "output": "found 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nstopping before paying\nvault deleted"
+    }
+  ]
+};

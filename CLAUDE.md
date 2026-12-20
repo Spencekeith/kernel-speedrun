@@ -23,6 +23,7 @@ Demos of what you can do with Kernel, built on its public SDK: small building bl
 - `npm run typecheck` checks `lib/` and `building-blocks/`
 - `npx tsc -p use-cases/<name>` checks a use case
 - `node site/dev.mjs` serves the map at http://localhost:4173
+- `node site/make-snippets.mjs` copies the code and output shown on the map from the building blocks. Run it after changing one
 
 ## Adding a building block
 1. Create `building-blocks/<name>/run.ts` and a README with: one line on what it does, features used (linked to Kernel's docs), how to run it, how it works.
@@ -37,4 +38,4 @@ Demos of what you can do with Kernel, built on its public SDK: small building bl
 - Claim status uses mock portals only, labeled as mocks. No real portals, credentials or patient data.
 - Nothing is called built, tested or supported unless it is. Planned work is marked as planned.
 - Write plainly: say what a thing does. No slogans, hype or made-up numbers.
-- Never commit `.env`, recordings or real signup lists.
+- Never commit `.env` or real signup lists. Recordings stay out too, except the trimmed clips of the mock portal in `site/media/`.
