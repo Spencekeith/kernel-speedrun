@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign in · Mock payer B</title>
+<link rel="stylesheet" href="/mock-portal/portal.css">
+</head>
+<body>
+<p class="mock">This is a mock portal for a demo. Don't enter a real password.</p>
+<main>
+  <h1>Mock payer B</h1>
+  <p>Sign in to check claim status.</p>
+  <p id="error" role="alert" hidden>That email and password don't match.</p>
+  <form method="post" action="/mock-portal/b/sign-in">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Sign in</button>
+  </form>
+  <p class="small">Part of <a href="/">Kernel speedrun</a>.</p>
+</main>
+<script>document.getElementById('error').hidden = !new URLSearchParams(location.search).has('error');</script>
+</body>
+</html>
