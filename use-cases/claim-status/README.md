@@ -53,7 +53,7 @@ Mock payer C  MCC-30222  not checked          the portal wants a code from someo
 
 ## How it works
 
-1. **Sign in.** Kernel fills the login into the page from a vault, so this code and the model never see the password.
+1. **Sign in.** Kernel fills the login into the page from a vault, so this code and the model never see the password. Each browser can only reach the portal it's signed in to.
 2. **Check the page.** The script compares the table's headings with the ones it was written for. If any differ, it doesn't read the table.
 3. **If the page changed, ask which column is which.** Claude gets the headings and three sample rows, and names the columns for the claim number, date, amount and status. It can also say it isn't sure. It never reports a status itself, so nothing written on the page can make it say a claim was paid.
 4. **Check every row.** Code reads the table. A status is only reported if the claim appears once, its date and billed amount match the clinic's own list in `claims.csv`, and the status is one we know.
@@ -89,6 +89,7 @@ These are small tests on pages made for this project. They don't say how often i
 ## Kernel features used
 
 - [Vaults](https://www.kernel.sh/docs/vaults/overview): the portal login
+- [Egress allowlists](https://www.kernel.sh/docs/browsers/egress-allowlists): the only site each browser can reach
 - [Playwright execution](https://www.kernel.sh/docs/browsers/playwright-execution): the script that reads each portal
 - [Replays](https://www.kernel.sh/docs/browsers/replays): a recording of each portal
 

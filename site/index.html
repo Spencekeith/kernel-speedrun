@@ -78,7 +78,7 @@
 <body>
 <header>
   <h1>Kernel speedrun</h1>
-  <p>Demos of what you can do with Kernel: twelve building blocks, and two use cases built from them.</p>
+  <p>Demos of what you can do with Kernel: thirteen building blocks, and two use cases built from them.</p>
   <a id="repo" href="https://github.com/Spencekeith/kernel-speedrun" target="_blank" rel="noopener">GitHub ↗</a>
   <div class="toggle" role="group" aria-label="View">
     <button id="vmap" aria-pressed="true">Map</button><button id="vlist" aria-pressed="false">List</button>
@@ -121,6 +121,7 @@ const FEATURES = {
   playwright: ['Playwright execution', 'Send a Playwright script to run on the same machine as the browser.', 'browsers/playwright-execution.md'],
   access: ['Site access', 'A managed proxy and challenge handling for sites that turn away automated browsers.', 'browsers/bot-detection/overview.md'],
   botauth: ['Web Bot Auth', 'Give the agent an identity a site can verify, instead of disguising it.', 'browsers/bot-detection/web-bot-auth.md'],
+  egress: ['Egress allowlists', 'A list of the only sites a browser can reach.', 'browsers/egress-allowlists.md'],
   profiles: ['Profiles', 'Cookies, storage and logins saved from one browser and loaded into the next.', 'browsers/profiles.md'],
   vaults: ['Vaults', 'Credentials filled straight into the page without the model seeing them.', 'vaults/overview.md'],
   auth: ['Managed auth', 'Kernel keeps an account signed in, and tries to sign in again when the session expires.', 'auth/managed-auth.md'],
@@ -133,6 +134,8 @@ const FEATURES = {
   pools: ['Browser pools', 'Browsers started ahead of time, ready when a job needs one.', 'browsers/pools.md'],
   apps: ['Apps', 'Deploy code next to the browser and invoke it on demand or on a schedule.', 'apps/develop.md'],
   files: ['File I/O', 'Downloads, uploads and the browser\'s filesystem.', 'browsers/file-io.md'],
+  process: ['Process execution', 'Run ordinary commands on the same machine as the browser.', 'browsers/process-execution.md'],
+  identity: ['Workload identity federation', 'Let a CI job or server use Kernel with a short-lived token instead of a stored key.', 'info/workload-identity/overview.md'],
   keys: ['API keys', 'The credential your code uses to call Kernel.', 'info/api-keys.md'],
   scopes: ['API key permissions', 'Limit what an API key is allowed to do.', 'info/api-key-permissions.md'],
   mcp: ['MCP server', 'Drive Kernel from Claude, Cursor or another AI client.', 'reference/mcp-server.md'],
@@ -144,23 +147,24 @@ const FEATURES = {
 const BLOCKS = [
   { in: 'configure', id: 'browsers', title: 'Browsers', line: 'Start a browser in the cloud, open a page and get its title.', features: ['browsers', 'playwright'], code: 'building-blocks/browsers' },
   { in: 'configure', id: 'site-access', title: 'Site access', line: 'Reach a site that turns away automated browsers, and choose between blending in and identifying yourself.', features: ['access', 'botauth'], code: 'building-blocks/site-access' },
+  { in: 'configure', id: 'egress-allowlists', title: 'Egress allowlists', line: 'Choose which sites a browser can reach, so a tricked agent can\'t send data anywhere else.', features: ['egress'], code: 'building-blocks/egress-allowlists' },
   { in: 'configure', id: 'logins', title: 'Logins', line: 'Sign in to an account without the model seeing the password, and stay signed in for the next run.', features: ['profiles', 'vaults', 'auth'], code: 'building-blocks/logins' },
   { in: 'configure', id: 'payments', title: 'Payments', line: 'Let an agent check out without handing it a card number.', features: ['payments'], code: 'building-blocks/payments' },
   { in: 'control', id: 'computer-controls', title: 'Computer controls', line: 'Give a model screenshots, a mouse and a keyboard, and let it use the page.', features: ['computer', 'repl'], code: 'building-blocks/computer-controls', video: ['media/computer-controls.mp4', 'Claude signing in and reading the claims.'] },
   { in: 'control', id: 'webmcp', title: 'WebMCP', line: 'Use the tools a site offers to agents, instead of working out what to click.', features: ['webmcp'], code: 'building-blocks/webmcp' },
   { in: 'control', id: 'mcp-server', title: 'MCP server', line: 'Connect an AI assistant or agent you already work with to a Kernel browser. Includes an example with Eve, Vercel\'s agent framework.', features: ['mcp'], code: 'building-blocks/mcp-server' },
-  { in: 'control', id: 'apps', title: 'Apps', line: 'Run a script on Kernel instead of your own machine. This one downloads a file.', features: ['apps', 'files'], code: 'building-blocks/apps' },
+  { in: 'control', id: 'apps', title: 'Apps', line: 'Run a script on Kernel instead of your own machine. This one downloads a file and totals it.', features: ['apps', 'files', 'process'], code: 'building-blocks/apps' },
   { in: 'scale', id: 'browser-pools', title: 'Browser pools', line: 'Work through a list with several browsers running in parallel.', features: ['pools'], code: 'building-blocks/browser-pools' },
   { in: 'observe', id: 'live-view', title: 'Live view and replays', label: 'Live view', line: 'Follow a session as it happens, step in when it gets stuck, and replay it afterwards.', features: ['live', 'replays'], code: 'building-blocks/live-view', video: ['media/live-view.mp4', 'A person signing in through the live view link. The wait before it is cut.'] },
   { in: 'observe', id: 'telemetry', title: 'Telemetry and reports', label: 'Telemetry', line: 'Find out why a run failed from the events and reports it left behind.', features: ['telemetry', 'reports'], code: 'building-blocks/telemetry' },
-  { in: 'manage', id: 'api-keys', title: 'API keys', line: 'Make a key that can only use browsers, and see what happens when it tries anything else.', features: ['keys', 'scopes'] },
+  { in: 'manage', id: 'api-keys', title: 'API keys', line: 'Make a key that can only use browsers, and see what happens when it tries anything else.', features: ['keys', 'scopes', 'identity'] },
 ];
 // Use cases. steps: [title, what happens, blocks it is made from]. asks: [question a customer asks, short answer].
 const CASES = [
   { id: 'claim-status', world: 'claims', title: 'Claim status checks', label: 'Claim status', code: 'use-cases/claim-status',
     line: 'Check claim status on several payer portals at once, and say "not checked" instead of guessing. Runs against mock portals made for this project.',
     steps: [
-      ['Sign in to each portal', 'Kernel fills the login from a vault. Passwords stay out of the code and away from the model.', ['logins']],
+      ['Sign in to each portal', 'Kernel fills the login from a vault. Passwords stay out of the code and away from the model. Each browser can only reach its own portal.', ['logins', 'egress-allowlists']],
       ['Look up the claims', 'Each portal gets its own browser, and they run side by side. One failing doesn\'t stop the others.', ['browsers']],
       ['Handle a changed page', 'If the column headings are different, the script stops. Claude says which column is which on the new page, and a person confirms it later.', []],
       ['Check every row', 'A status is only reported if the claim\'s date and amount match the clinic\'s own list.', []],
@@ -185,9 +189,9 @@ const CASES = [
 ];
 // Map nodes. kind: block | case. (u, v) is the position on the island.
 // The blocks climb from the bottom corner, weaving right and left.
-const WEAVE = [0, .19, .37, .53, .34, .1, -.12, -.33, -.48, -.33, -.17, 0]; // left or right of the middle
+const WEAVE = [0, .17, .33, .49, .56, .36, .13, -.08, -.28, -.45, -.33, -.17, 0]; // left or right of the middle
 const NODES = [
-  ...BLOCKS.map((d, i) => { const up = 1.81 - i * .147, side = WEAVE[i]; return { ...d, kind: 'block', num: String(i + 1), world: 'blocks', label: d.label || d.title, u: (up + side) / 2, v: (up - side) / 2, built: !!d.code, uses: [] }; }),
+  ...BLOCKS.map((d, i) => { const up = 1.81 - i * .135, side = WEAVE[i]; return { ...d, kind: 'block', num: String(i + 1), world: 'blocks', label: d.label || d.title, u: (up + side) / 2, v: (up - side) / 2, built: !!d.code, uses: [] }; }),
   ...CASES.map(c => ({ ...c, kind: 'case', num: '', label: c.title, u: .68, v: .68, built: !!c.code, uses: [...new Set(c.steps.flatMap(s => s[2]))] })),
 ];
 const START = 'browsers';

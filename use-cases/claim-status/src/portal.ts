@@ -39,6 +39,7 @@ export async function readPortal(kernel: Kernel, vaultId: string, site: string, 
     start_replay: !!recordTo,
     timeout_seconds: 300, // Kernel deletes it after this long with nothing connected, if this script dies
     vaults: [{ id: vaultId }],
+    network: { allowed_hosts: [new URL(site).hostname] }, // signed in to a payer, so it can't reach anywhere else
     tags: { app: 'kernel-speedrun', useCase: 'claim-status', payer: payer.name.replace(/\s+/g, '-') },
   });
   let page: Page;

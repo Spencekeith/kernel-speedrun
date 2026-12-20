@@ -34,6 +34,13 @@ const SNIPPETS = {
       "output": "captcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.2 s\nthe site says: Verification Success... Hooray!"
     }
   ],
+  "egress-allowlists": [
+    {
+      "name": "run.ts",
+      "code": "create: allowedHosts && { network: { allowed_hosts: allowedHosts } },\n\nresults['page sends data out'] = await run(`\n  const response = page.waitForResponse((r) => r.url().startsWith('https://example.com/'), { timeout: 10000 });\n  await page.evaluate((url) => fetch(url, { mode: 'no-cors' }).catch(() => {}), ${JSON.stringify(ELSEWHERE)});\n  return describe(await response);\n`);\n\nresults['script sends data out'] = await run(`return describe(await fetch(${JSON.stringify(ELSEWHERE)}));`);",
+      "output": "                       no allowlist  portal only\nopen the portal        reached       reached\npage sends data out    reached       refused (403)\nbrowser opens a link   reached       refused (403)\nscript sends data out  reached       reached"
+    }
+  ],
   "logins": [
     {
       "name": "first run",
@@ -92,7 +99,7 @@ const SNIPPETS = {
     {
       "name": "run.ts",
       "code": "const appPolicy = {\n  statements: ['browsers:create', 'browsers:use', 'browsers:delete', 'invocations:write']\n    .map((action) => ({ action, resource: `projects/${project}/*` })),\n};\n\nconst { id } = await kernel.invocations.create({\n  app_name: APP,\n  action_name: 'download-claims',\n  version: VERSION,\n  async: true, // runs up to 15 minutes; without this the limit is 100 seconds\n  payload: JSON.stringify({ site }),\n});",
-      "output": "app deployed in 18 s\nthe app downloaded /home/kernel/Downloads/claims.csv\n\nclaim,service_date,billed,status,note\nMCK-10431,2026-11-03,240.00,Paid,Paid 2026-11-24\n...\n\ndeployment deleted"
+      "output": "app deployed in 18 s\nthe app downloaded /home/kernel/Downloads/claims.csv\n\nclaim,service_date,billed,status,note\nMCK-10431,2026-11-03,240.00,Paid,Paid 2026-11-24\n...\n\nbilled, by status:\nIn review: $1180.50\nDenied: $95.00\nPending information: $675.25\nPaid: $650.00\n\ndeployment deleted"
     }
   ],
   "webmcp": [

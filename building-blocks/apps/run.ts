@@ -77,10 +77,10 @@ async function runApp() {
     if (event.event === 'error') throw new Error(event.error.message);
     if (event.event !== 'invocation_state') continue;
     const { status, status_reason, output } = event.invocation;
-    if (status === 'failed') throw new Error(`the app failed: ${status_reason ?? output}`);
+    if (status === 'failed') throw new Error(`the app failed: ${output || status_reason}`);
     if (status !== 'succeeded') continue;
-    const { path, csv } = JSON.parse(output!) as { path: string; csv: string };
-    console.log(`the app downloaded ${path}\n\n${csv}`);
+    const { path, totals, csv } = JSON.parse(output!) as { path: string; totals: string; csv: string };
+    console.log(`the app downloaded ${path}\n\n${csv}\nbilled, by status:\n${totals}`);
     return;
   }
   throw new Error('Lost contact with the app before it finished');

@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core';
 const kernel = new Kernel(); // Kernel supplies the key, limited to what the deployment allows
 const app = kernel.app('claims-download');
 
-// Signs in to the mock payer portal, clicks "Download CSV" and returns the file.
+// Signs in to the mock payer portal, clicks "Download CSV", totals the file where it landed, and returns both.
 app.action('download-claims', async (ctx: KernelContext, payload?: { site: string }) => {
   if (!payload?.site) throw new Error('Pass the address of the deployed site');
   const { PORTAL_EMAIL, PORTAL_PASSWORD } = process.env; // set when the app was deployed
@@ -36,9 +36,18 @@ app.action('download-claims', async (ctx: KernelContext, payload?: { site: strin
     });
     const [path] = await Promise.all([saved, page.getByRole('link', { name: 'Download CSV' }).click()]);
 
-    // The file is on the browser's disk, not the app's. Read it before the browser is deleted.
+    // The file is on the browser's machine, not the app's. Ordinary commands run there, so total it on the spot.
+    const total = await kernel.browsers.process.exec(browser.session_id, {
+      command: 'awk',
+      args: ['-F,', 'NR > 1 { sum[$4] += $3 } END { for (status in sum) printf "%s: $%.2f\\n", status, sum[status] }', path],
+      timeout_sec: 10,
+    });
+    if (total.exit_code !== 0) throw new Error(`awk failed: ${Buffer.from(total.stderr_b64 ?? '', 'base64')}`);
+    const totals = Buffer.from(total.stdout_b64 ?? '', 'base64').toString();
+
+    // Read the file before the browser is deleted.
     const file = await kernel.browsers.fs.readFile(browser.session_id, { path });
-    return { path, csv: await file.text() };
+    return { path, totals, csv: await file.text() };
   } finally {
     await kernel.browsers.deleteByID(browser.session_id);
   }

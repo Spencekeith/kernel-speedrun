@@ -1,8 +1,8 @@
 # Apps
 
-Runs a script on Kernel instead of on your machine. The script signs in to the mock payer portal, downloads the claims as a CSV and returns the file.
+Runs a script on Kernel instead of on your machine. The script signs in to the mock payer portal, downloads the claims as a CSV, totals it on the browser's machine and returns both.
 
-**Features used:** [Apps](https://www.kernel.sh/docs/apps/develop.md), [File I/O](https://www.kernel.sh/docs/browsers/file-io.md)
+**Features used:** [Apps](https://www.kernel.sh/docs/apps/develop.md), [File I/O](https://www.kernel.sh/docs/browsers/file-io.md), [Process execution](https://www.kernel.sh/docs/browsers/process-execution.md)
 
 ## Run it
 
@@ -22,6 +22,12 @@ claim,service_date,billed,status,note
 MCK-10431,2026-11-03,240.00,Paid,Paid 2026-11-24
 ...
 
+billed, by status:
+In review: $1180.50
+Denied: $95.00
+Pending information: $675.25
+Paid: $650.00
+
 deployment deleted
 ```
 
@@ -31,7 +37,8 @@ There are two files. `app/app.ts` runs on Kernel. `run.ts` runs on your machine.
 
 1. **Deploy.** `run.ts` zips `app/` and sends it to Kernel, along with the portal login as environment variables and a list of what the app may do: open, use and delete browsers, and report its result.
 2. **Start the app** and follow it until it finishes.
-3. **Get the file.** A download lands on the browser's disk, not the app's. The app reads it from there before deleting the browser, then returns it.
+3. **Total the file where it landed.** A download lands on the browser's machine, not the app's. That machine runs ordinary Linux commands, so the app adds up the amounts there with `awk`. With a large file, you could send back only the totals.
+4. **Get the file.** The app reads it from the browser's machine before deleting the browser, then returns it.
 
 ## Before you use this for real
 

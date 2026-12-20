@@ -18,6 +18,9 @@ const PICKS = {
     ['run.ts', [['// `auto` means', "withBrowser(kernel, { block: 'site-access', create: { challenge"], ["withBrowser(kernel, { block: 'site-access', create: { extensions", "withBrowser(kernel, { block: 'site-access', create: { extensions"]], ['where the site sees']],
     ['--challenge', [['create: {', '},'], ['// Nothing here touches', '}'], ['const reply = await', '`) as string;']], ['captcha_solve_result']],
   ],
+  'egress-allowlists': [
+    ['run.ts', [['create: allowedHosts', 'create: allowedHosts'], ["results['page sends data", '`);'], ["results['script sends", "results['script sends"]], ['no allowlist  portal only']],
+  ],
   logins: [
     ['first run', [['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], ['not signed in, filling']],
     ['second run', [['// save_changes writes', 'create: {'], ['let landed = await open', 'let landed = await open']], ['already signed in, from']],
