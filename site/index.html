@@ -135,6 +135,7 @@ const FEATURES = {
   apps: ['Apps', 'Deploy code next to the browser and invoke it on demand or on a schedule.', 'apps/develop.md'],
   files: ['File I/O', 'Downloads, uploads and the browser\'s filesystem.', 'browsers/file-io.md'],
   process: ['Process execution', 'Run ordinary commands on the same machine as the browser.', 'browsers/process-execution.md'],
+  identity: ['Workload identity federation', 'Let a CI job or server use Kernel with a short-lived token instead of a stored key.', 'info/workload-identity/overview.md'],
   keys: ['API keys', 'The credential your code uses to call Kernel.', 'info/api-keys.md'],
   scopes: ['API key permissions', 'Limit what an API key is allowed to do.', 'info/api-key-permissions.md'],
   mcp: ['MCP server', 'Drive Kernel from Claude, Cursor or another AI client.', 'reference/mcp-server.md'],
@@ -156,7 +157,7 @@ const BLOCKS = [
   { in: 'scale', id: 'browser-pools', title: 'Browser pools', line: 'Work through a list with several browsers running in parallel.', features: ['pools'], code: 'building-blocks/browser-pools' },
   { in: 'observe', id: 'live-view', title: 'Live view and replays', label: 'Live view', line: 'Follow a session as it happens, step in when it gets stuck, and replay it afterwards.', features: ['live', 'replays'], code: 'building-blocks/live-view', video: ['media/live-view.mp4', 'A person signing in through the live view link. The wait before it is cut.'] },
   { in: 'observe', id: 'telemetry', title: 'Telemetry and reports', label: 'Telemetry', line: 'Find out why a run failed from the events and reports it left behind.', features: ['telemetry', 'reports'], code: 'building-blocks/telemetry' },
-  { in: 'manage', id: 'api-keys', title: 'API keys', line: 'Make a key that can only use browsers, and see what happens when it tries anything else.', features: ['keys', 'scopes'], code: 'building-blocks/api-keys' },
+  { in: 'manage', id: 'api-keys', title: 'API keys', line: 'Make a key that can only use browsers, and see what happens when it tries anything else. Then use no key at all, from GitHub Actions.', features: ['keys', 'scopes', 'identity'], code: 'building-blocks/api-keys' },
 ];
 // Use cases. steps: [title, what happens, blocks it is made from]. asks: [question a customer asks, short answer].
 const CASES = [

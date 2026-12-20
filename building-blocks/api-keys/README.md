@@ -2,7 +2,7 @@
 
 Makes an API key that can only use browsers, then tries a few other things with it.
 
-A second example uses Kernel from GitHub Actions with no key at all. That one hasn't been run yet.
+A second example uses Kernel from GitHub Actions with no key at all.
 
 **Features used:** [API keys](https://www.kernel.sh/docs/info/api-keys.md), [API key permissions](https://www.kernel.sh/docs/info/api-key-permissions.md), [Workload identity federation](https://www.kernel.sh/docs/info/workload-identity/overview.md)
 
@@ -42,9 +42,16 @@ Kernel shows a new key once, when you create it. The script keeps it in memory a
 - **Starting an app takes more than you'd expect.** A key that starts an [app](../apps) also needs every permission the app has.
 - **For servers and CI, use workload identity federation instead,** as below. Kernel recommends it there, because there's no key to leak.
 
-## With no key: GitHub Actions (not run yet)
+## With no key: GitHub Actions
 
 `workload-identity.ts` opens a page from a GitHub Actions job. No Kernel key is stored in GitHub. The job asks GitHub for a signed token saying which repository, workflow and branch it is. Kernel checks that against a rule you set up, and returns a token that lasts a few minutes. The SDK does the exchange itself.
+
+From the job's log, in a repository with no secrets:
+
+```
+browser nnczkqua9vroylmmsbm0s5j0 ready in 1212 ms (headless)
+open a page with no API key: Example Domain
+```
 
 Set it up once, as an admin of your Kernel organization:
 
@@ -54,4 +61,4 @@ Set it up once, as an admin of your Kernel organization:
 4. Create a service account for it, then turn on the issuer and the rule.
 5. In GitHub, add the rule ID as a repository variable called `KERNEL_FEDERATION_RULE_ID`. It isn't a secret. The job is skipped until it's there.
 
-The job runs when something in this folder is pushed. Kernel's [GitHub Actions guide](https://www.kernel.sh/docs/info/workload-identity/github-actions.md) covers each step.
+The rule only accepts the branch you name, so change it if the work moves to another branch. The job runs when something in this folder is pushed. Kernel's [GitHub Actions guide](https://www.kernel.sh/docs/info/workload-identity/github-actions.md) covers each step.
