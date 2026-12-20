@@ -38,6 +38,14 @@ Let Kernel solve a CAPTCHA on Google's public demo page:
 npx tsx building-blocks/site-access/run.ts --challenge
 ```
 
+```
+captcha_solve_result: success after 1.1 s
+captcha_solve_result: success after 1.2 s
+the site says: Verification Success... Hooray!
+```
+
+The first two lines are Kernel's solver reporting in telemetry. The last is the page's reply after the script submits the form.
+
 ## How it works
 
 **Blending in**

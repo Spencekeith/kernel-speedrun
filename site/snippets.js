@@ -22,6 +22,18 @@ const SNIPPETS = {
       "output": "browser ... ready in 730 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 1121 ms\nreplay: replays/browsers-2026-12-20T00-20-13-135Z.mp4"
     }
   ],
+  "site-access": [
+    {
+      "name": "run.ts",
+      "code": "// `auto` means Kernel's managed proxy, but only while challenge handling is on. Otherwise it means no proxy.\nwithBrowser(kernel, { block: 'site-access', create: { challenge_handling: { enabled: true }, proxy: { mode: 'auto' } } },\n\nwithBrowser(kernel, { block: 'site-access', create: { extensions: [{ name: EXTENSION }] } },",
+      "output": "where the site sees the browser connecting from\n  no proxy:         152.236.x.x, owned by LATITUDE-SH - Latitude.sh, US\n  Kernel's proxy:   204.242.x.x, owned by RCN-AS - RCN, US\n\nwhat Cloudflare's test page says about the request\n  ordinary browser: Your browser does not support HTTP Message Signatures\n  signed requests:  You successfully authenticated as owning the test public key"
+    },
+    {
+      "name": "--challenge",
+      "code": "create: {\n  challenge_handling: { enabled: true },\n  proxy: { mode: 'auto' },\n  telemetry: { browser: { captcha: { enabled: true } } }, // reports what the solver did\n},\n\n// Nothing here touches the CAPTCHA. Kernel's solver works on its own, so the script only waits for the answer.\nconst deadline = Date.now() + CAPTCHA_WAIT * 1000;\nlet solved = false;\nwhile (!solved && Date.now() < deadline) {\n  await new Promise((r) => setTimeout(r, 2000));\n  solved = Boolean(await run(id, `return page.locator('#g-recaptcha-response').inputValue()`));\n}\n\nconst reply = await run(id, `\n  await page.click('#recaptcha-demo-submit');\n  await page.waitForLoadState();\n  return page.innerText('body');\n`) as string;",
+      "output": "captcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.2 s\nthe site says: Verification Success... Hooray!"
+    }
+  ],
   "logins": [
     {
       "name": "first run",

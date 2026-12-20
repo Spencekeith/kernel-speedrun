@@ -14,6 +14,10 @@ const PICKS = {
     ['--headless', [['const browser = await kernel.browsers.create', '});', 'lib']], ['$ run.ts --headless']],
     ['--replay', [['const browser = await kernel.browsers.create', '});', 'lib'], ['await kernel.browsers.replays.stop', 'const video', 'lib']], ['$ run.ts --replay']],
   ],
+  'site-access': [
+    ['run.ts', [['// `auto` means', "withBrowser(kernel, { block: 'site-access', create: { challenge"], ["withBrowser(kernel, { block: 'site-access', create: { extensions", "withBrowser(kernel, { block: 'site-access', create: { extensions"]], ['where the site sees']],
+    ['--challenge', [['create: {', '},'], ['// Nothing here touches', '}'], ['const reply = await', '`) as string;']], ['captcha_solve_result']],
+  ],
   logins: [
     ['first run', [['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], ['not signed in, filling']],
     ['second run', [['// save_changes writes', 'create: {'], ['let landed = await open', 'let landed = await open']], ['already signed in, from']],

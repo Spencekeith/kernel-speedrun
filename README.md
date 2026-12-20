@@ -13,7 +13,7 @@ Each one shows what one part of Kernel can do, in a short script you can read in
 | Building block | Kernel features | Status |
 |---|---|---|
 | [Browsers](building-blocks/browsers) | Browsers, Playwright execution | Built |
-| Site access | Site access, Web Bot Auth | Planned |
+| [Site access](building-blocks/site-access) | Site access, Web Bot Auth | Built |
 | [Logins](building-blocks/logins) | Profiles, vaults, managed auth | Built |
 | [Computer controls](building-blocks/computer-controls) | Computer controls, browser REPL | Built |
 | [Live view and replays](building-blocks/live-view) | Live view, replays | Built |

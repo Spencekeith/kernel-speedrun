@@ -133,7 +133,7 @@ const FEATURES = {
 // `video` is [path to a recording, caption], if there is one.
 const BLOCKS = [
   { id: 'browsers', title: 'Browsers', line: 'Start a browser in the cloud, open a page and get its title.', features: ['browsers', 'playwright'], code: 'building-blocks/browsers' },
-  { id: 'site-access', title: 'Site access', line: 'Reach a site that turns away automated browsers, and choose between blending in and identifying yourself.', features: ['access', 'botauth'] },
+  { id: 'site-access', title: 'Site access', line: 'Reach a site that turns away automated browsers, and choose between blending in and identifying yourself.', features: ['access', 'botauth'], code: 'building-blocks/site-access' },
   { id: 'logins', title: 'Logins', line: 'Sign in to an account without the model seeing the password, and stay signed in for the next run.', features: ['profiles', 'vaults', 'auth'], code: 'building-blocks/logins' },
   { id: 'computer-controls', title: 'Computer controls', line: 'Give a model screenshots, a mouse and a keyboard, and let it use the page.', features: ['computer', 'repl'], code: 'building-blocks/computer-controls', video: ['media/computer-controls.mp4', 'Claude signing in and reading the claims.'] },
   { id: 'live-view', title: 'Live view and replays', label: 'Live view', line: 'Follow a session as it happens, step in when it gets stuck, and replay it afterwards.', features: ['live', 'replays'], code: 'building-blocks/live-view', video: ['media/live-view.mp4', 'A person signing in through the live view link. The wait before it is cut.'] },
