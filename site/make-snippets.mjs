@@ -49,6 +49,9 @@ const PICKS = {
   'mcp-server': [
     ['run.ts', [['const ALLOWED', 'const ALLOWED'], ['const { tools } = await', 'const allowed = tools'], ['const runner = new', '});']], ["Kernel's MCP server offers"]],
   ],
+  'api-keys': [
+    ['run.ts', [['policy: {', '},'], ['const lookup = await', 'const lookup = await'], ['await kernel.apiKeys.delete(key.id);', 'console.log(`use it again']], ['look up an API key']],
+  ],
   payments: [
     ['run.ts', [['const FIELDS', '] as const;'], ['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], ['fill: completed']],
     ['--stop-before-paying', [['const { products } = await callTool', 'const { products } = await callTool'], ['// Check the total on the page', "if (args.includes('--stop"]], ['stopping before paying']],

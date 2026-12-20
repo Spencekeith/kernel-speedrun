@@ -2,7 +2,7 @@
 
 Makes an API key that can only use browsers, then tries a few other things with it.
 
-A second example uses Kernel from GitHub Actions with no key at all. Neither has been run yet.
+A second example uses Kernel from GitHub Actions with no key at all. That one hasn't been run yet.
 
 **Features used:** [API keys](https://www.kernel.sh/docs/info/api-keys.md), [API key permissions](https://www.kernel.sh/docs/info/api-key-permissions.md), [Workload identity federation](https://www.kernel.sh/docs/info/workload-identity/overview.md)
 
@@ -15,6 +15,16 @@ npx tsx building-blocks/api-keys/run.ts
 ```
 
 This creates a key in your Kernel account and deletes it at the end. If you stop the script partway, the key stops working after an hour.
+
+```
+open a page: Example Domain
+look up an API key: refused (403)
+list API keys: the limited key sees 0, your own key sees 3
+key deleted
+use it again: refused (401)
+```
+
+A 403 means Kernel knows the key but it isn't allowed to do that. A 401 means Kernel doesn't accept the key at all.
 
 ## How it works
 
@@ -32,7 +42,7 @@ Kernel shows a new key once, when you create it. The script keeps it in memory a
 - **Starting an app takes more than you'd expect.** A key that starts an [app](../apps) also needs every permission the app has.
 - **For servers and CI, use workload identity federation instead,** as below. Kernel recommends it there, because there's no key to leak.
 
-## With no key: GitHub Actions
+## With no key: GitHub Actions (not run yet)
 
 `workload-identity.ts` opens a page from a GitHub Actions job. No Kernel key is stored in GitHub. The job asks GitHub for a signed token saying which repository, workflow and branch it is. Kernel checks that against a rule you set up, and returns a token that lasts a few minutes. The SDK does the exchange itself.
 

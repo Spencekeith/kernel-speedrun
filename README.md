@@ -26,7 +26,7 @@ They're grouped the way Kernel's docs are.
 | Scale | [Browser pools](building-blocks/browser-pools) | Browser pools | Built |
 | Observe | [Live view and replays](building-blocks/live-view) | Live view, replays | Built |
 | | [Telemetry and reports](building-blocks/telemetry) | Browser telemetry, agent reports | Built |
-| Manage | [API keys](building-blocks/api-keys) | API keys, API key permissions, workload identity federation | Written, not run yet |
+| Manage | [API keys](building-blocks/api-keys) | API keys, API key permissions | Built. Its workload identity federation example hasn't been run yet. |
 
 ## Use cases
 

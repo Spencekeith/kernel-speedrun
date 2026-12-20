@@ -116,6 +116,13 @@ const SNIPPETS = {
       "output": "Kernel's MCP server offers 37 tools. Claude gets 2: manage_browsers, execute_playwright_code\n\n  manage_browsers create\n  execute_playwright_code if (!page.url().includes('travel_2')) await page.goto('https://books.tosc...\n  manage_browsers delete\n\nThe Road to Little Dribbling: Adventures of an American in Britain (Notes From a Small Island #2) — £23.21\n\nchecked: that is the cheapest one"
     }
   ],
+  "api-keys": [
+    {
+      "name": "run.ts",
+      "code": "policy: {\n  // Anything not listed here is refused.\n  statements: ['browsers:create', 'browsers:use', 'browsers:delete'].map((action) => ({ action, resource: `projects/${project}/*` })),\n},\n\nconst lookup = await attempt(() => limited.apiKeys.retrieve(key.id));\n\nawait kernel.apiKeys.delete(key.id);\ndeleted = true;\nconsole.log('key deleted');\nconsole.log(`use it again: ${await attempt(() => limited.browsers.list())}`);",
+      "output": "open a page: Example Domain\nlook up an API key: refused (403)\nlist API keys: the limited key sees 0, your own key sees 3\nkey deleted\nuse it again: refused (401)"
+    }
+  ],
   "payments": [
     {
       "name": "run.ts",
