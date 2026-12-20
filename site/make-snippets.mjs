@@ -38,9 +38,12 @@ const PICKS = {
     ['reuse: true or false', [['await inBrowser(first', 'await release(first, reuse)'], ['const next = await acquire', 'const cookies = await']], ['reuse: true ->', 'reuse: true', 'reuse: false']],
   ],
   apps: [
-    ['run.ts', [['const appPolicy', 'const starterPolicy'], ['const limited = await', '});'], ['const { id } = await starter.invocations', '});']], ['app deployed in']],
+    ['run.ts', [['const appPolicy', '};'], ['const { id } = await kernel.invocations', '});']], ['app deployed in']],
   ],
-  'mcp-and-eve': [
+  webmcp: [
+    ['run.ts', [['const { tools } = await', 'return tools.filter'], ['const result = await kernel.browsers.webmcp', 'const result = await kernel.browsers.webmcp']], ['the shop offers']],
+  ],
+  'mcp-server': [
     ['run.ts', [['const ALLOWED', 'const ALLOWED'], ['const { tools } = await', 'const allowed = tools'], ['const runner = new', '});']], ["Kernel's MCP server offers"]],
   ],
   payments: [

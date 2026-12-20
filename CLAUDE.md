@@ -32,7 +32,7 @@ Demos of what you can do with Kernel, built on its public SDK: small building bl
 
 ## Rules
 - "Demo" means the whole project. The two groups are "building blocks" and "use cases".
-- Name building blocks with Kernel's own terms for the features, as in its docs. Use cases are named for the customer's problem.
+- Name building blocks with Kernel's own terms for the features, as in its docs, and put each under one of the docs' sections: Configure, Control, Scale, Observe, Manage. Use cases are named for the customer's problem.
 - Check Kernel's docs (https://www.kernel.sh/docs) before using a feature. Don't write SDK calls from memory.
 - Stay within Kernel's free plan. That rules out custom proxies and audit log search. Always delete browsers when a script ends.
 - Claim status uses mock portals only, labeled as mocks. No real portals, credentials or patient data.

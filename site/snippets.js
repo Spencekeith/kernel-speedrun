@@ -91,11 +91,18 @@ const SNIPPETS = {
   "apps": [
     {
       "name": "run.ts",
-      "code": "const appPolicy = { statements: ['browsers:create', 'browsers:use', 'browsers:delete', 'invocations:write'].map(allow) };\n// Whoever starts the app needs everything the app can do, plus the right to start it and follow it.\nconst starterPolicy = { statements: [...appPolicy.statements, ...['invocations:create', 'invocations:read', 'deployments:read'].map(allow)] };\n\nconst limited = await kernel.apiKeys.create({\n  name: `speedrun-apps-${Date.now()}`,\n  project_id: project,\n  expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),\n  policy: starterPolicy,\n});\n\nconst { id } = await starter.invocations.create({\n  app_name: APP,\n  action_name: 'download-claims',\n  version: VERSION,\n  async: true, // runs up to 15 minutes; without this the limit is 100 seconds\n  payload: JSON.stringify({ site }),\n});",
-      "output": "app deployed in 18 s\nthe app downloaded /home/kernel/Downloads/claims.csv\n\nclaim,service_date,billed,status,note\nMCK-10431,2026-11-03,240.00,Paid,Paid 2026-11-24\n...\n\nthe same key, asked to look up an API key: refused (403)\nkey deleted\ndeployment deleted"
+      "code": "const appPolicy = {\n  statements: ['browsers:create', 'browsers:use', 'browsers:delete', 'invocations:write']\n    .map((action) => ({ action, resource: `projects/${project}/*` })),\n};\n\nconst { id } = await kernel.invocations.create({\n  app_name: APP,\n  action_name: 'download-claims',\n  version: VERSION,\n  async: true, // runs up to 15 minutes; without this the limit is 100 seconds\n  payload: JSON.stringify({ site }),\n});",
+      "output": "app deployed in 18 s\nthe app downloaded /home/kernel/Downloads/claims.csv\n\nclaim,service_date,billed,status,note\nMCK-10431,2026-11-03,240.00,Paid,Paid 2026-11-24\n...\n\ndeployment deleted"
     }
   ],
-  "mcp-and-eve": [
+  "webmcp": [
+    {
+      "name": "run.ts",
+      "code": "const { tools } = await kernel.browsers.webmcp.listTools(browser);\nreturn tools.filter((t) => t.source.page_url === page && !t.source.frame);\n\nconst result = await kernel.browsers.webmcp.invokeTool(browser, { tool_ref: tool.tool_ref, input, timeout_sec: 10 }, { maxRetries: 0 });",
+      "output": "the shop offers\n  add_to_cart: Add one product to the cart by id. Returns the new total in cents, with shipping.\n  search_products: Search the shop by name. Returns matching products with their id and price in cents.\n\nsearch_products \"notebook\"\n  Dot grid notebook, $14.50\n  Lined notebook, $12.00\n\nadd_to_cart \"Dot grid notebook\"\n  the tool says the total is $19.50\n  the page says the total is $19.50\n\nexample.com offers 0 tools"
+    }
+  ],
+  "mcp-server": [
     {
       "name": "run.ts",
       "code": "const ALLOWED = ['manage_browsers', 'execute_playwright_code'];\n\nconst { tools } = await mcp.listTools();\nconst allowed = tools.filter((tool) => ALLOWED.includes(tool.name));\n\nconst runner = new Anthropic().beta.messages.toolRunner({\n  model: MODEL,\n  max_tokens: 8000,\n  max_iterations: MAX_TURNS,\n  cache_control: { type: 'ephemeral' }, // the tool descriptions are long and resent each turn, so cache them\n  tools: mcpTools(allowed, { callTool }),\n  messages: [{ role: 'user', content: TASK }],\n});",

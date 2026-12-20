@@ -58,6 +58,7 @@
   pre.out { background:#efece4; color:var(--ink); }
   .small { color:var(--mute); font-size:13px; margin:12px 0 0; }
   #list { display:none; padding:4px 14px; }
+  #list h2 { margin:26px 0 -10px; font-size:18px; } #list h2:first-child { margin-top:8px; }
   #list h3 { margin:22px 0 4px; font-size:15px; } #list h3 small { font-weight:400; color:var(--mute); margin-left:8px; }
   #list table { width:100%; border-collapse:collapse; }
   #list td { padding:7px 8px; border-top:1px solid var(--line); vertical-align:top; }
@@ -75,7 +76,7 @@
 <body>
 <header>
   <h1>Kernel speedrun</h1>
-  <p>Demos of what you can do with Kernel: ten building blocks, and three use cases built from them.</p>
+  <p>Demos of what you can do with Kernel: twelve building blocks, and three use cases built from them.</p>
   <a id="repo" href="https://github.com/Spencekeith/kernel-speedrun" target="_blank" rel="noopener">GitHub ↗</a>
   <div class="toggle" role="group" aria-label="View">
     <button id="vmap" aria-pressed="true">Map</button><button id="vlist" aria-pressed="false">List</button>
@@ -83,7 +84,7 @@
 </header>
 <main>
   <div id="stage">
-    <svg id="map" viewBox="10 48 1060 762" aria-label="Map of the building blocks and use cases"></svg>
+    <svg id="map" viewBox="10 48 1060 822" aria-label="Map of the building blocks and use cases"></svg>
     <div class="legend">
       <span><i></i>built</span><span><i class="planned"></i>planned</span>
       <span>Use the arrow keys to move between them.</span>
@@ -99,11 +100,17 @@
 // ---- Data. Everything the map says is in this block. ----
 const REPO = 'https://github.com/Spencekeith/kernel-speedrun';
 const DOCS = 'https://www.kernel.sh/docs/';
+const GREEN = { top: '#cfe6d8', l: '#9cc4ad', r: '#84b097' };
 const WORLDS = {
   claims: { name: 'Claim status checks', tag: 'for healthcare billing teams', cx: 190, cy: 185, w: 165, top: '#d7e2f3', l: '#a9bbd9', r: '#93a7c8' },
   signups: { name: 'Signup triage', tag: 'for growth teams at software companies', cx: 540, cy: 145, w: 165, top: '#f4e5bd', l: '#d9c182', r: '#c7ad69' },
   shop: { name: 'Make a purchase', tag: 'for teams building shopping agents', cx: 890, cy: 185, w: 165, top: '#f3d3ca', l: '#dba999', r: '#c99483' },
-  blocks: { name: 'Building blocks', tag: 'what Kernel can do, one short script each', cx: 540, cy: 520, w: 400, top: '#cfe6d8', l: '#9cc4ad', r: '#84b097' },
+  // The building blocks, in the sections Kernel's docs use. `section` is the order.
+  configure: { section: 1, name: 'Configure', tag: 'set up a browser and what it carries', cx: 285, cy: 690, w: 215, ...GREEN },
+  control: { section: 2, name: 'Control', tag: 'choose how to drive it', cx: 795, cy: 690, w: 215, ...GREEN },
+  scale: { section: 3, name: 'Scale', tag: 'run several at once', cx: 900, cy: 430, w: 130, ...GREEN },
+  observe: { section: 4, name: 'Observe', tag: 'see what happened', cx: 540, cy: 430, w: 170, ...GREEN },
+  manage: { section: 5, name: 'Manage', tag: 'limit who can do what', cx: 180, cy: 430, w: 130, ...GREEN },
 };
 // Kernel features: [name, what it is, page in Kernel's docs]
 const FEATURES = {
@@ -123,25 +130,27 @@ const FEATURES = {
   pools: ['Browser pools', 'Browsers started ahead of time, ready when a job needs one.', 'browsers/pools.md'],
   apps: ['Apps', 'Deploy code next to the browser and invoke it on demand or on a schedule.', 'apps/develop.md'],
   files: ['File I/O', 'Downloads, uploads and the browser\'s filesystem.', 'browsers/file-io.md'],
+  keys: ['API keys', 'The credential your code uses to call Kernel.', 'info/api-keys.md'],
   scopes: ['API key permissions', 'Limit what an API key is allowed to do.', 'info/api-key-permissions.md'],
   mcp: ['MCP server', 'Drive Kernel from Claude, Cursor or another AI client.', 'reference/mcp-server.md'],
-  eve: ['Eve', 'Give an agent built with Vercel\'s Eve a Kernel browser.', 'integrations/vercel/eve-extension.md'],
   payments: ['Payments', 'Complete a checkout without card details reaching the app or the model.', 'payments/overview.md'],
   webmcp: ['WebMCP', 'Find and call tools a website exposes to agents.', 'browsers/webmcp.md'],
 };
-// Building blocks, in road order, from the bottom of the map up. `code` is the folder in the repo: set it once the block is built and has been run.
+// Building blocks, in road order. `in` is the section. `code` is the folder in the repo: set it once the block is built and has been run.
 // `video` is [path to a recording, caption], if there is one.
 const BLOCKS = [
-  { id: 'browsers', title: 'Browsers', line: 'Start a browser in the cloud, open a page and get its title.', features: ['browsers', 'playwright'], code: 'building-blocks/browsers' },
-  { id: 'site-access', title: 'Site access', line: 'Reach a site that turns away automated browsers, and choose between blending in and identifying yourself.', features: ['access', 'botauth'], code: 'building-blocks/site-access' },
-  { id: 'logins', title: 'Logins', line: 'Sign in to an account without the model seeing the password, and stay signed in for the next run.', features: ['profiles', 'vaults', 'auth'], code: 'building-blocks/logins' },
-  { id: 'computer-controls', title: 'Computer controls', line: 'Give a model screenshots, a mouse and a keyboard, and let it use the page.', features: ['computer', 'repl'], code: 'building-blocks/computer-controls', video: ['media/computer-controls.mp4', 'Claude signing in and reading the claims.'] },
-  { id: 'live-view', title: 'Live view and replays', label: 'Live view', line: 'Follow a session as it happens, step in when it gets stuck, and replay it afterwards.', features: ['live', 'replays'], code: 'building-blocks/live-view', video: ['media/live-view.mp4', 'A person signing in through the live view link. The wait before it is cut.'] },
-  { id: 'telemetry', title: 'Telemetry and reports', label: 'Telemetry', line: 'Find out why a run failed from the events and reports it left behind.', features: ['telemetry', 'reports'], code: 'building-blocks/telemetry' },
-  { id: 'browser-pools', title: 'Browser pools', line: 'Work through a list with several browsers running in parallel.', features: ['pools'], code: 'building-blocks/browser-pools' },
-  { id: 'apps', title: 'Apps', line: 'Run a script on Kernel that downloads a file, with a key that can do only what it needs.', features: ['apps', 'files', 'scopes'], code: 'building-blocks/apps' },
-  { id: 'mcp-and-eve', title: 'MCP server and Eve', label: 'MCP and Eve', line: 'Use a Kernel browser from an assistant or agent you already work with.', features: ['mcp', 'eve'], code: 'building-blocks/mcp-and-eve' },
-  { id: 'payments', title: 'Payments', line: 'Let an agent check out without handing it a card number.', features: ['payments', 'webmcp'], code: 'building-blocks/payments' },
+  { in: 'configure', id: 'browsers', title: 'Browsers', line: 'Start a browser in the cloud, open a page and get its title.', features: ['browsers', 'playwright'], code: 'building-blocks/browsers' },
+  { in: 'configure', id: 'site-access', title: 'Site access', line: 'Reach a site that turns away automated browsers, and choose between blending in and identifying yourself.', features: ['access', 'botauth'], code: 'building-blocks/site-access' },
+  { in: 'configure', id: 'logins', title: 'Logins', line: 'Sign in to an account without the model seeing the password, and stay signed in for the next run.', features: ['profiles', 'vaults', 'auth'], code: 'building-blocks/logins' },
+  { in: 'configure', id: 'payments', title: 'Payments', line: 'Let an agent check out without handing it a card number.', features: ['payments'], code: 'building-blocks/payments' },
+  { in: 'control', id: 'computer-controls', title: 'Computer controls', line: 'Give a model screenshots, a mouse and a keyboard, and let it use the page.', features: ['computer', 'repl'], code: 'building-blocks/computer-controls', video: ['media/computer-controls.mp4', 'Claude signing in and reading the claims.'] },
+  { in: 'control', id: 'webmcp', title: 'WebMCP', line: 'Use the tools a site offers to agents, instead of working out what to click.', features: ['webmcp'], code: 'building-blocks/webmcp' },
+  { in: 'control', id: 'mcp-server', title: 'MCP server', line: 'Connect an AI assistant or agent you already work with to a Kernel browser. Includes an example with Eve, Vercel\'s agent framework.', features: ['mcp'], code: 'building-blocks/mcp-server' },
+  { in: 'control', id: 'apps', title: 'Apps', line: 'Run a script on Kernel instead of your own machine. This one downloads a file.', features: ['apps', 'files'], code: 'building-blocks/apps' },
+  { in: 'scale', id: 'browser-pools', title: 'Browser pools', line: 'Work through a list with several browsers running in parallel.', features: ['pools'], code: 'building-blocks/browser-pools' },
+  { in: 'observe', id: 'live-view', title: 'Live view and replays', label: 'Live view', line: 'Follow a session as it happens, step in when it gets stuck, and replay it afterwards.', features: ['live', 'replays'], code: 'building-blocks/live-view', video: ['media/live-view.mp4', 'A person signing in through the live view link. The wait before it is cut.'] },
+  { in: 'observe', id: 'telemetry', title: 'Telemetry and reports', label: 'Telemetry', line: 'Find out why a run failed from the events and reports it left behind.', features: ['telemetry', 'reports'], code: 'building-blocks/telemetry' },
+  { in: 'manage', id: 'api-keys', title: 'API keys', line: 'Make a key that can only use browsers, and see what happens when it tries anything else.', features: ['keys', 'scopes'] },
 ];
 // Use cases. steps: [title, what happens, blocks it is made from]. asks: [question a customer asks, short answer].
 const CASES = [
@@ -172,8 +181,8 @@ const CASES = [
   { id: 'make-a-purchase', world: 'shop', title: 'Make a purchase', label: 'Make a purchase',
     line: 'An agent finds a product in a store and checks out, with a person approving the purchase.',
     steps: [
-      ['Say what you want', 'The request starts in a chat with the agent: the item, and the most you\'ll pay.', ['mcp-and-eve']],
-      ['Find the item', 'The agent searches the store and picks a match.', ['computer-controls']],
+      ['Say what you want', 'The request starts in a chat with the agent: the item, and the most you\'ll pay.', ['mcp-server']],
+      ['Find the item', 'The agent searches with the store\'s own tools if it has any, and uses the page itself if not.', ['webmcp', 'computer-controls']],
       ['Fill the cart', 'It adds the item and goes as far as the checkout page.', ['computer-controls']],
       ['A person approves', 'The run stops, shows the item and the total, and waits for someone to approve it.', ['live-view']],
       ['Pay', 'The payment goes through without the model seeing the card.', ['payments']],
@@ -184,14 +193,16 @@ const CASES = [
     ] },
 ];
 // Map nodes. kind: block | case. (u, v) is the position on the island.
-// The blocks climb from the bottom corner, weaving right and left.
-const WEAVE = [0, .17, .34, .45, .2, -.05, -.3, -.45, -.22, 0]; // left or right of the middle
+// [how far down, how far right] for each block in a section, by how many the section has. They climb from the bottom.
+const SPOTS = { 1: [[1, 0]], 2: [[1.28, .06], [.78, -.06]], 4: [[1.58, 0], [1.2, .2], [.8, -.2], [.42, 0]] };
+const spot = d => { const all = BLOCKS.filter(b => b.in === d.in), [down, right] = SPOTS[all.length][all.indexOf(d)]; return { u: (down + right) / 2, v: (down - right) / 2 }; };
 const NODES = [
-  ...BLOCKS.map((d, i) => { const up = 1.8 - i * .165, side = WEAVE[i]; return { ...d, kind: 'block', num: String(i + 1), world: 'blocks', label: d.label || d.title, u: (up + side) / 2, v: (up - side) / 2, built: !!d.code, uses: [] }; }),
+  ...BLOCKS.map((d, i) => ({ ...d, ...spot(d), kind: 'block', num: String(i + 1), world: d.in, label: d.label || d.title, built: !!d.code, uses: [] })),
   ...CASES.map(c => ({ ...c, kind: 'case', num: '', label: c.title, u: .68, v: .68, built: !!c.code, uses: [...new Set(c.steps.flatMap(s => s[2]))] })),
 ];
 const START = 'browsers';
-const BRIDGES = CASES.map(c => ['payments', c.id]); // where the sprite jumps between islands
+// Where the sprite jumps between islands: from each section to the next, and from Observe up to the use cases.
+const BRIDGES = [...BLOCKS.slice(1).flatMap((b, i) => b.in === BLOCKS[i].in ? [] : [[BLOCKS[i].id, b.id]]), ...CASES.map(c => ['telemetry', c.id])];
 // Scenery: [world, u, v, sizeU, sizeV, height, lift, top, left, right, label]
 const DECOR = [
   ['claims',.16,.14,.4,.3,50,0,'#ffffff','#e9edf3','#d5dbe6','FAX?'], ['claims',.33,.19,.07,.2,3,50,'#d64545','#b93a3a','#b93a3a'], ['claims',.27,.255,.19,.07,3,50,'#d64545','#b93a3a','#b93a3a'],
@@ -229,9 +240,9 @@ for (const key in WORLDS) {
       if (onFace) { t.setAttribute('transform', `rotate(26.6 ${x} ${y})`); if (top === '#2b2b2b') t.setAttribute('fill', '#fff'); }
     }
   });
-  const [bx, by] = pt(W, 1, 1), isBlocks = key === 'blocks'; // a use case's name is on its label already
-  if (isBlocks) el('text', { x: bx, y: by + T + 24, class: 'wname' }, g, W.name);
-  el('text', { x: bx, y: by + T + (isBlocks ? 44 : 20), class: 'wtag' }, g, W.tag);
+  const [bx, by] = pt(W, 1, 1), n = W.section; // a use case's name is on its label already
+  if (n) el('text', { x: bx, y: by + T + 22, class: 'wname' }, g, `${n}. ${W.name}`);
+  el('text', { x: bx, y: by + T + (n ? 41 : 20), class: 'wtag' }, g, W.tag);
 }
 // Dotted arcs between islands. The sprite's jump follows the same curve.
 BRIDGES.forEach(([a, b]) => { const [x1,y1] = pos(byId[a]), [x2,y2] = pos(byId[b]);
@@ -321,7 +332,7 @@ function intro() {
     <h2>What this is</h2>
     <p>Kernel runs browsers in the cloud for AI agents. These are demos of what you can do with it. There are two kinds:</p>
     <ul>
-      <li><b>${BLOCKS.length} building blocks</b>${built('block')}: what Kernel can do, one short script each, covering ${Object.keys(FEATURES).length} features</li>
+      <li><b>${BLOCKS.length} building blocks</b>${built('block')}: what Kernel can do, one short script each, in the sections Kernel's docs use</li>
       <li><b>${CASES.length} use cases</b>${built('case')}: complete examples for a specific kind of team, built from the blocks</li>
     </ul>
     <button class="go" data-go="${START}">Start with ${esc(byId[START].title.toLowerCase())} →</button>
@@ -338,7 +349,7 @@ function select(id, quiet) {
   current = id; mark(id, true); walkTo(id);
   const i = NODES.indexOf(l), where = usedIn(id).map(c => c.id), tabs = SNIPPETS[id] || [];
   card.innerHTML = `
-    <div class="crumb"><span>${l.kind === 'block' ? 'Building block' : 'Use case'} <span class="chip">${l.built ? 'built' : 'planned'}</span></span><button id="x">about</button></div>
+    <div class="crumb"><span>${l.kind === 'block' ? `Building block: ${esc(WORLDS[l.in].name)}` : 'Use case'} <span class="chip">${l.built ? 'built' : 'planned'}</span></span><button id="x">about</button></div>
     <h2>${esc(l.title)}</h2>
     <p>${esc(l.line)}</p>
     ${l.video ? `<video class="video" src="${esc(l.video[0])}" controls muted loop playsinline ${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : 'autoplay'} preload="metadata" aria-label="${esc(l.video[1])}"></video><p class="small cap">${esc(l.video[1])}</p>` : ''}
@@ -362,7 +373,7 @@ function step(d) { const i = current ? NODES.findIndex(l => l.id === current) + 
 addEventListener('keydown', e => { if (e.target.closest?.('button, video, input')) return; if (e.key === 'Escape') intro(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
 const third = l => l.features ? l.features.map(k => FEATURES[k][0]).join(', ') : l.uses.map(u => byId[u].title).join(', ');
-list.innerHTML = ['blocks', 'claims', 'signups', 'shop'].map(k => `<h3>${esc(WORLDS[k].name)}<small>${esc(WORLDS[k].tag)}</small></h3><table>${NODES.filter(l => l.world === k).map(l =>
+list.innerHTML = ['configure', 'control', 'scale', 'observe', 'manage', 'claims', 'signups', 'shop'].map(k => `${k === 'configure' ? '<h2>Building blocks</h2>' : k === 'claims' ? '<h2>Use cases</h2>' : ''}<h3>${esc(WORLDS[k].name)}<small>${esc(WORLDS[k].tag)}</small></h3><table>${NODES.filter(l => l.world === k).map(l =>
   `<tr data-id="${l.id}"><td>${l.num}</td><td><b>${esc(l.title)}</b>${l.built ? '' : ' <span class="chip">planned</span>'}<br>${esc(l.line)}</td><td>${esc(third(l))}</td></tr>`).join('')}</table>`).join('');
 list.addEventListener('click', e => { const tr = e.target.closest('tr'); if (!tr) return; select(tr.dataset.id); if (innerWidth <= 900) card.scrollIntoView(); }); // on a phone the details are below the list
 const vmap = document.getElementById('vmap'), vlist = document.getElementById('vlist');
