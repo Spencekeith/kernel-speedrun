@@ -22,17 +22,18 @@
   .legend i { display:inline-block; width:16px; height:10px; border-radius:50%; border:1.5px solid var(--ink); margin-right:6px; vertical-align:-1px; background:#fff; }
   .legend i.planned { border-style:dashed; }
   .node { cursor:pointer; }
-  .node rect { fill:#fff; stroke:var(--ink); stroke-width:1.6; transition:transform .12s; transform-box:fill-box; transform-origin:center; }
+  .node rect { fill:var(--fill, #fff); stroke:var(--edge, var(--ink)); stroke-width:1.6; transition:transform .12s; transform-box:fill-box; transform-origin:center; }
   .node.planned rect { stroke-dasharray:3.5 3; }
-  .node.kin rect { fill:var(--warm); stroke:var(--hot); }
-  #map.picked .node:not(.sel):not(.kin) rect { stroke:#b9b3a6; } #map.picked .node:not(.sel):not(.kin) text { fill:#8f897e; }
+  .node.kin rect { stroke:var(--ink); stroke-width:3; }
+  #map.picked .node:not(.sel):not(.kin) rect { fill:#f6f4ef; } #map.picked .node:not(.sel):not(.kin) text { fill:var(--mute); }
   .node:hover rect, .node:focus-visible rect { transform:scale(1.08); }
-  .node.sel rect { fill:var(--hot); stroke:var(--hot); stroke-dasharray:none; }
-  .node text { font:600 14px system-ui, -apple-system, sans-serif; text-anchor:middle; pointer-events:none; fill:var(--ink); }
+  .node.sel rect { fill:var(--ink); stroke:var(--ink); stroke-dasharray:none; }
+  .node text { font:600 16.5px system-ui, -apple-system, sans-serif; text-anchor:middle; pointer-events:none; fill:var(--ink); }
   .node.sel text { fill:#fff; }
   .node:focus { outline:none; }
-  .wname { font:700 17px system-ui, sans-serif; text-anchor:middle; }
-  .wtag { font:13.5px system-ui, sans-serif; text-anchor:middle; fill:var(--mute); paint-order:stroke; stroke:var(--bg); stroke-width:5px; }
+  .key { font:600 15px system-ui, sans-serif; fill:var(--ink); } .key tspan { font-weight:400; fill:var(--mute); }
+  .wname { font:700 19px system-ui, sans-serif; text-anchor:middle; }
+  .wtag { font:15px system-ui, sans-serif; text-anchor:middle; fill:var(--mute); paint-order:stroke; stroke:var(--bg); stroke-width:5px; }
   .deco { font:700 11px ui-monospace, Menlo, monospace; text-anchor:middle; fill:var(--ink); pointer-events:none; }
   #tip rect { fill:var(--ink); } #tip text { font:600 12px system-ui, sans-serif; fill:#fff; text-anchor:middle; }
   #sprite .foot { stroke:var(--ink); stroke-width:2; stroke-linecap:round; }
@@ -46,6 +47,7 @@
   .card button.go { background:var(--ink); color:var(--bg); border-color:var(--ink); padding:8px 14px; margin-top:6px; }
   .card h2 { margin:8px 0 8px; font-size:20px; line-height:1.25; letter-spacing:-0.01em; }
   .card button.link { border-radius:99px; padding:1px 10px; font-size:13px; margin:3px 4px 0 0; }
+  .dot { display:inline-block; width:18px; height:11px; border-radius:6px; border:1.5px solid; margin-right:7px; }
   .chip { display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:99px; padding:1px 9px; color:var(--mute); }
   .video { display:block; width:100%; aspect-ratio:16/10; background:var(--ink); border-radius:8px; margin:12px 0 0; } .card .cap { margin-top:6px; }
   .card ol { margin:4px 0 0; padding-left:20px; } .card ol li { margin:0 0 10px; }
@@ -84,7 +86,7 @@
 </header>
 <main>
   <div id="stage">
-    <svg id="map" viewBox="10 48 1060 822" aria-label="Map of the building blocks and use cases"></svg>
+    <svg id="map" viewBox="10 48 1060 806" aria-label="Map of the building blocks and use cases"></svg>
     <div class="legend">
       <span><i></i>built</span><span><i class="planned"></i>planned</span>
       <span>Use the arrow keys to move between them.</span>
@@ -100,17 +102,19 @@
 // ---- Data. Everything the map says is in this block. ----
 const REPO = 'https://github.com/Spencekeith/kernel-speedrun';
 const DOCS = 'https://www.kernel.sh/docs/';
-const GREEN = { top: '#cfe6d8', l: '#9cc4ad', r: '#84b097' };
 const WORLDS = {
   claims: { name: 'Claim status checks', tag: 'for healthcare billing teams', cx: 190, cy: 185, w: 165, top: '#d7e2f3', l: '#a9bbd9', r: '#93a7c8' },
   signups: { name: 'Signup triage', tag: 'for growth teams at software companies', cx: 540, cy: 145, w: 165, top: '#f4e5bd', l: '#d9c182', r: '#c7ad69' },
   shop: { name: 'Make a purchase', tag: 'for teams building shopping agents', cx: 890, cy: 185, w: 165, top: '#f3d3ca', l: '#dba999', r: '#c99483' },
-  // The building blocks, in the sections Kernel's docs use. `section` is the order.
-  configure: { section: 1, name: 'Configure', tag: 'set up a browser and what it carries', cx: 285, cy: 690, w: 215, ...GREEN },
-  control: { section: 2, name: 'Control', tag: 'choose how to drive it', cx: 795, cy: 690, w: 215, ...GREEN },
-  scale: { section: 3, name: 'Scale', tag: 'run several at once', cx: 900, cy: 430, w: 130, ...GREEN },
-  observe: { section: 4, name: 'Observe', tag: 'see what happened', cx: 540, cy: 430, w: 170, ...GREEN },
-  manage: { section: 5, name: 'Manage', tag: 'limit who can do what', cx: 180, cy: 430, w: 130, ...GREEN },
+  blocks: { name: 'Building blocks', tag: 'what Kernel can do, one short script each', cx: 540, cy: 540, w: 460, top: '#dcebe1', l: '#9cc4ad', r: '#84b097' },
+};
+// The sections Kernel's docs use, with a color for each.
+const SECTIONS = {
+  configure: { name: 'Configure', tag: 'set up a browser', fill: '#cfe0fa', line: '#3a6db5' },
+  control: { name: 'Control', tag: 'drive it', fill: '#e3d8f8', line: '#7653b8' },
+  scale: { name: 'Scale', tag: 'run several at once', fill: '#fbe59c', line: '#a87b08' },
+  observe: { name: 'Observe', tag: 'see what happened', fill: '#fdd5b8', line: '#c85a14' },
+  manage: { name: 'Manage', tag: 'limit what a key can do', fill: '#f9d0dc', line: '#b8446a' },
 };
 // Kernel features: [name, what it is, page in Kernel's docs]
 const FEATURES = {
@@ -193,16 +197,14 @@ const CASES = [
     ] },
 ];
 // Map nodes. kind: block | case. (u, v) is the position on the island.
-// [how far down, how far right] for each block in a section, by how many the section has. They climb from the bottom.
-const SPOTS = { 1: [[1, 0]], 2: [[1.28, .06], [.78, -.06]], 4: [[1.58, 0], [1.2, .2], [.8, -.2], [.42, 0]] };
-const spot = d => { const all = BLOCKS.filter(b => b.in === d.in), [down, right] = SPOTS[all.length][all.indexOf(d)]; return { u: (down + right) / 2, v: (down - right) / 2 }; };
+// The blocks climb from the bottom corner, weaving right and left.
+const WEAVE = [0, .19, .37, .53, .34, .1, -.12, -.33, -.48, -.33, -.17, 0]; // left or right of the middle
 const NODES = [
-  ...BLOCKS.map((d, i) => ({ ...d, ...spot(d), kind: 'block', num: String(i + 1), world: d.in, label: d.label || d.title, built: !!d.code, uses: [] })),
+  ...BLOCKS.map((d, i) => { const up = 1.81 - i * .147, side = WEAVE[i]; return { ...d, kind: 'block', num: String(i + 1), world: 'blocks', label: d.label || d.title, u: (up + side) / 2, v: (up - side) / 2, built: !!d.code, uses: [] }; }),
   ...CASES.map(c => ({ ...c, kind: 'case', num: '', label: c.title, u: .68, v: .68, built: !!c.code, uses: [...new Set(c.steps.flatMap(s => s[2]))] })),
 ];
 const START = 'browsers';
-// Where the sprite jumps between islands: from each section to the next, and from Observe up to the use cases.
-const BRIDGES = [...BLOCKS.slice(1).flatMap((b, i) => b.in === BLOCKS[i].in ? [] : [[BLOCKS[i].id, b.id]]), ...CASES.map(c => ['telemetry', c.id])];
+const BRIDGES = CASES.map(c => [BLOCKS.at(-1).id, c.id]); // where the sprite jumps between islands
 // Scenery: [world, u, v, sizeU, sizeV, height, lift, top, left, right, label]
 const DECOR = [
   ['claims',.16,.14,.4,.3,50,0,'#ffffff','#e9edf3','#d5dbe6','FAX?'], ['claims',.33,.19,.07,.2,3,50,'#d64545','#b93a3a','#b93a3a'], ['claims',.27,.255,.19,.07,3,50,'#d64545','#b93a3a','#b93a3a'],
@@ -220,13 +222,14 @@ const pos = l => pt(WORLDS[l.world], l.u, l.v);
 const byId = Object.fromEntries(NODES.map(l => [l.id, l]));
 const JUMP = 34; // how high the sprite goes between islands
 
-const bridgeLayer = el('g');
 for (const key in WORLDS) {
-  const W = WORLDS[key], T = 26, g = el('g');
+  const W = WORLDS[key], T = 26, g = el('g'), isBlocks = key === 'blocks';
   const [a, b, c, d] = [pt(W,0,0), pt(W,1,0), pt(W,1,1), pt(W,0,1)], dn = p => [p[0], p[1] + T];
+  if (!isBlocks) el('ellipse', { cx: W.cx, cy: W.cy + W.w / 2 + 66, rx: W.w * .5, ry: 9, fill: '#23211e', opacity: .09 }, g); // the use cases float
   poly([d, c, dn(c), dn(d)], W.l, g); poly([c, b, dn(b), dn(c)], W.r, g); poly([a, b, c, d], W.top, g);
   const core = NODES.filter(l => l.world === key);
-  el('polyline', { points: core.map(l => pos(l).join(',')).join(' '), fill: 'none', stroke: '#fff', 'stroke-width': 8, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: .9 }, g);
+  // The road, in the color of the section it leads to.
+  core.slice(1).forEach((l, i) => { const [x1, y1] = pos(core[i]), [x2, y2] = pos(l); el('line', { x1, y1, x2, y2, stroke: SECTIONS[l.in].line, 'stroke-width': 7, 'stroke-linecap': 'round' }, g); });
   // Scenery, back to front.
   DECOR.filter(x => x[0] === key).sort((p, q) => (p[1] + p[2]) - (q[1] + q[2])).forEach(([, u, v, su, sv, h, z, top, lf, rt, label]) => {
     const P = (uu, vv, zz) => pt(W, uu, vv, zz);
@@ -240,20 +243,22 @@ for (const key in WORLDS) {
       if (onFace) { t.setAttribute('transform', `rotate(26.6 ${x} ${y})`); if (top === '#2b2b2b') t.setAttribute('fill', '#fff'); }
     }
   });
-  const [bx, by] = pt(W, 1, 1), n = W.section; // a use case's name is on its label already
-  if (n) el('text', { x: bx, y: by + T + 22, class: 'wname' }, g, `${n}. ${W.name}`);
-  el('text', { x: bx, y: by + T + (n ? 41 : 20), class: 'wtag' }, g, W.tag);
+  const [bx, by] = pt(W, 1, 1); // a use case's name is on its label already
+  if (isBlocks) el('text', { x: bx, y: by + T + 24, class: 'wname' }, g, W.name);
+  el('text', { x: bx, y: by + T + (isBlocks ? 45 : 20), class: 'wtag' }, g, W.tag);
 }
-// Dotted arcs between islands. The sprite's jump follows the same curve.
-BRIDGES.forEach(([a, b]) => { const [x1,y1] = pos(byId[a]), [x2,y2] = pos(byId[b]);
-  el('path', { d: `M${x1},${y1} Q${(x1+x2)/2},${(y1+y2)/2 - JUMP*2} ${x2},${y2}`, fill: 'none', stroke: '#b9b3a6', 'stroke-width': 2, 'stroke-dasharray': '1 7', 'stroke-linecap': 'round' }, bridgeLayer); });
+// The color key, in the empty corner.
+Object.values(SECTIONS).forEach((k, i) => { const y = 694 + i * 28;
+  el('rect', { x: 22, y: y - 13, width: 34, height: 18, rx: 9, fill: k.fill, stroke: k.line, 'stroke-width': 1.6 });
+  const t = el('text', { x: 66, y: y + 1, class: 'key' }, svg, k.name); el('tspan', { dx: 8 }, t, k.tag); });
 
 const nodes = {};
 NODES.forEach(l => {
   const [x, y] = pos(l);
   const g = el('g', { class: `node ${l.kind}${l.built ? '' : ' planned'}`, tabindex: 0, role: 'button', 'aria-label': `${l.title}${l.built ? '' : ' (planned)'}` });
-  const box = el('rect', { y: y - 13, height: 26, rx: 13 }, g);
-  const t = el('text', { x, y: y + 4.8 }, g, l.label);
+  const box = el('rect', { y: y - 14.5, height: 29, rx: 14.5 }, g);
+  if (l.in) g.setAttribute('style', `--fill:${SECTIONS[l.in].fill};--edge:${SECTIONS[l.in].line}`);
+  const t = el('text', { x, y: y + 5.6 }, g, l.label);
   l.half = Math.max(11, t.getComputedTextLength() / 2 + 12);
   box.setAttribute('x', x - l.half); box.setAttribute('width', l.half * 2);
   g.addEventListener('click', () => select(l.id));
@@ -320,9 +325,10 @@ function walkTo(id) {
 const card = document.getElementById('card'), list = document.getElementById('list');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const usedIn = id => NODES.filter(l => l.kind === 'case' && l.uses.includes(id));
+const dot = k => `<i class="dot" style="background:${SECTIONS[k].fill};border-color:${SECTIONS[k].line}"></i>`;
 let current = null;
 const kin = id => [...byId[id].uses, ...usedIn(id).map(c => c.id)]; // the blocks a use case is made from, or the use cases a block is in
-const mark = (id, on) => { svg.classList.toggle('picked', on && kin(id).length > 0); kin(id).forEach(k => nodes[k].classList.toggle('kin', on)); nodes[id].classList.toggle('sel', on); list.querySelector(`tr[data-id="${id}"]`)?.classList.toggle('sel', on); };
+const mark = (id, on) => { svg.classList.toggle('picked', on && byId[id].kind === 'case'); kin(id).forEach(k => nodes[k].classList.toggle('kin', on)); nodes[id].classList.toggle('sel', on); list.querySelector(`tr[data-id="${id}"]`)?.classList.toggle('sel', on); };
 const wire = () => card.querySelectorAll('[data-go]').forEach(b => b.onclick = () => select(b.dataset.go));
 const built = kind => { const all = NODES.filter(l => l.kind === kind), n = all.filter(l => l.built).length; return n === all.length ? '' : ` (${n} built so far)`; };
 function intro() {
@@ -349,7 +355,7 @@ function select(id, quiet) {
   current = id; mark(id, true); walkTo(id);
   const i = NODES.indexOf(l), where = usedIn(id).map(c => c.id), tabs = SNIPPETS[id] || [];
   card.innerHTML = `
-    <div class="crumb"><span>${l.kind === 'block' ? `Building block: ${esc(WORLDS[l.in].name)}` : 'Use case'} <span class="chip">${l.built ? 'built' : 'planned'}</span></span><button id="x">about</button></div>
+    <div class="crumb"><span>${l.kind === 'block' ? `${dot(l.in)}${esc(SECTIONS[l.in].name)}` : 'Use case'} <span class="chip">${l.built ? 'built' : 'planned'}</span></span><button id="x">about</button></div>
     <h2>${esc(l.title)}</h2>
     <p>${esc(l.line)}</p>
     ${l.video ? `<video class="video" src="${esc(l.video[0])}" controls muted loop playsinline ${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : 'autoplay'} preload="metadata" aria-label="${esc(l.video[1])}"></video><p class="small cap">${esc(l.video[1])}</p>` : ''}
@@ -373,7 +379,8 @@ function step(d) { const i = current ? NODES.findIndex(l => l.id === current) + 
 addEventListener('keydown', e => { if (e.target.closest?.('button, video, input')) return; if (e.key === 'Escape') intro(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
 const third = l => l.features ? l.features.map(k => FEATURES[k][0]).join(', ') : l.uses.map(u => byId[u].title).join(', ');
-list.innerHTML = ['configure', 'control', 'scale', 'observe', 'manage', 'claims', 'signups', 'shop'].map(k => `${k === 'configure' ? '<h2>Building blocks</h2>' : k === 'claims' ? '<h2>Use cases</h2>' : ''}<h3>${esc(WORLDS[k].name)}<small>${esc(WORLDS[k].tag)}</small></h3><table>${NODES.filter(l => l.world === k).map(l =>
+const groups = [...Object.keys(SECTIONS), ...CASES.map(c => c.world)];
+list.innerHTML = groups.map((k, i) => `${i === 0 ? '<h2>Building blocks</h2>' : k === CASES[0].world ? '<h2>Use cases</h2>' : ''}<h3>${SECTIONS[k] ? dot(k) : ''}${esc((SECTIONS[k] || WORLDS[k]).name)}<small>${esc((SECTIONS[k] || WORLDS[k]).tag)}</small></h3><table>${NODES.filter(l => (l.in || l.world) === k).map(l =>
   `<tr data-id="${l.id}"><td>${l.num}</td><td><b>${esc(l.title)}</b>${l.built ? '' : ' <span class="chip">planned</span>'}<br>${esc(l.line)}</td><td>${esc(third(l))}</td></tr>`).join('')}</table>`).join('');
 list.addEventListener('click', e => { const tr = e.target.closest('tr'); if (!tr) return; select(tr.dataset.id); if (innerWidth <= 900) card.scrollIntoView(); }); // on a phone the details are below the list
 const vmap = document.getElementById('vmap'), vlist = document.getElementById('vlist');
