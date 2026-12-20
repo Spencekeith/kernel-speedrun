@@ -79,12 +79,12 @@ async function shop(browser: string) {
   console.log(`fill: ${status}`);
   if (status !== 'completed') throw new Error('Not every field was filled, so the order was not placed');
 
-  // Submit once, and never retry: a retry could pay twice. Then read what the shop says.
+  // Submit once, then read what the shop says. The SDK retries failed calls twice unless told not to, and a retry could pay twice.
   const result = await run(browser, `
     await page.click('#checkout button[type=submit]');
     await page.waitForFunction(() => document.querySelector('#result').textContent);
     return page.textContent('#result');
-  `) as string;
+  `, { maxRetries: 0 }) as string;
   console.log(`the shop says: ${result}`);
   if (!result.startsWith('Order MOCK-') || !result.includes(dollars(cents))) throw new Error('The order was not placed as expected');
 
@@ -118,8 +118,8 @@ async function callTool(browser: string, name: string, input: Record<string, unk
   return result.output;
 }
 
-async function run(browser: string, code: string): Promise<unknown> {
-  const res = await kernel.browsers.playwright.execute(browser, { code, timeout_sec: 30 });
+async function run(browser: string, code: string, options?: { maxRetries: number }): Promise<unknown> {
+  const res = await kernel.browsers.playwright.execute(browser, { code, timeout_sec: 30 }, options);
   if (!res.success) throw new Error(res.error ?? 'script failed');
   return res.result;
 }

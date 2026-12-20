@@ -56,4 +56,4 @@ There's no AI in this one. The steps are fixed, so you can see what each part do
 - **Your server sees the card here.** This suits a company that issues its own cards. To pay with a customer's card, use Kernel's [hosted card page](https://www.kernel.sh/docs/payments/users-card/overview.md), so the number never reaches your server.
 - **The card is on the page once it's filled.** An agent that can run code in that browser could read it. Fill and submit from your own code.
 - **Kernel doesn't enforce the amount.** Check the total yourself and set a limit with whoever issues the card.
-- **Never retry a payment automatically.** If you don't know whether it went through, check with the shop.
+- **Never retry a payment automatically.** Kernel's SDK retries a failed call twice by default, even if the first one went through and only the reply was lost. This script turns that off for the step that pays. If you don't know whether it went through, check with the shop.

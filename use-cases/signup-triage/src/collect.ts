@@ -152,7 +152,8 @@ async function runOnce(kernel: Kernel, home: string, opts: CollectOpts, stealth:
   // The browser only lives for the length of one read, so the live view link is the way to watch it.
   if (opts.watch && browser.browser_live_view_url) console.log(`  watch ${home}\n  ${browser.browser_live_view_url}`);
   const run = async <T>(code: string): Promise<{ result?: T; error?: string }> => {
-    const res = await kernel.browsers.playwright.execute(browser.session_id, { code, timeout_sec: 180 });
+    // The SDK stops waiting after a minute unless told otherwise, so let it wait longer than the script may take.
+    const res = await kernel.browsers.playwright.execute(browser.session_id, { code, timeout_sec: 180 }, { timeout: 190_000 });
     return res.success ? { result: res.result as T } : { error: res.error ?? 'script failed' };
   };
   try {
