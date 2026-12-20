@@ -1,16 +1,15 @@
-// Apps: run a script on Kernel instead of on your machine, and start it with a key that can't do much else.
+// Apps: run a script on Kernel instead of on your machine.
 //
 //   npx tsx building-blocks/apps/run.ts <site>
 //
 // <site> is where the mock payer portal is deployed, for example https://your-site.vercel.app.
-// Deploys app/ to your Kernel account and makes a key that lasts an hour. Deletes both at the end.
+// Deploys app/ to your Kernel account, runs it, and deletes it at the end.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, createReadStream, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import Kernel from '@onkernel/sdk';
-import { client } from '../../lib/kernel.js';
+import { client, defaultProject } from '../../lib/kernel.js';
 import { ACCOUNT } from '../../site/api/_claims.js';
 
 const site = process.argv[2];
@@ -20,42 +19,20 @@ const APP = 'claims-download';
 const VERSION = `demo-${Date.now()}`;
 const kernel = client();
 
-const project = await defaultProject();
-const inProject = `projects/${project}/*`;
+const project = await defaultProject(kernel);
 // All the app does is open a browser, use it, delete it, and report its result.
-const appPolicy = { statements: ['browsers:create', 'browsers:use', 'browsers:delete', 'invocations:write'].map(allow) };
-// Whoever starts the app needs everything the app can do, plus the right to start it and follow it.
-const starterPolicy = { statements: [...appPolicy.statements, ...['invocations:create', 'invocations:read', 'deployments:read'].map(allow)] };
+const appPolicy = {
+  statements: ['browsers:create', 'browsers:use', 'browsers:delete', 'invocations:write']
+    .map((action) => ({ action, resource: `projects/${project}/*` })),
+};
 
 const deployment = await deploy();
-let keyId = '';
 try {
   await untilRunning(deployment);
-  const limited = await kernel.apiKeys.create({
-    name: `speedrun-apps-${Date.now()}`,
-    project_id: project,
-    expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-    policy: starterPolicy,
-  });
-  keyId = limited.id;
-  const starter = new Kernel({ apiKey: limited.key }); // never print limited.key
-  await runApp(starter);
-  await tryMore(starter);
+  await runApp();
 } finally {
-  if (keyId) await cleanUp('key', () => kernel.apiKeys.delete(keyId));
-  await cleanUp('deployment', () => kernel.deployments.delete(deployment));
-}
-
-function allow(action: string) {
-  return { action, resource: inProject };
-}
-
-async function defaultProject(): Promise<string> {
-  const projects = [];
-  for await (const p of kernel.projects.list()) projects.push(p);
-  const chosen = projects.length === 1 ? projects[0] : projects.find((p) => p.name.toLowerCase() === 'default');
-  if (!chosen) throw new Error(`Can't tell which project to use: ${projects.map((p) => p.name).join(', ')}`);
-  return chosen.id;
+  await kernel.deployments.delete(deployment);
+  console.log('deployment deleted');
 }
 
 async function deploy(): Promise<string> {
@@ -88,15 +65,15 @@ async function untilRunning(id: string) {
   throw new Error('Lost contact with the deployment before it was ready');
 }
 
-async function runApp(starter: Kernel) {
-  const { id } = await starter.invocations.create({
+async function runApp() {
+  const { id } = await kernel.invocations.create({
     app_name: APP,
     action_name: 'download-claims',
     version: VERSION,
     async: true, // runs up to 15 minutes; without this the limit is 100 seconds
     payload: JSON.stringify({ site }),
   });
-  for await (const event of await starter.invocations.follow(id)) {
+  for await (const event of await kernel.invocations.follow(id)) {
     if (event.event === 'error') throw new Error(event.error.message);
     if (event.event !== 'invocation_state') continue;
     const { status, status_reason, output } = event.invocation;
@@ -107,25 +84,4 @@ async function runApp(starter: Kernel) {
     return;
   }
   throw new Error('Lost contact with the app before it finished');
-}
-
-// The same key, used for something it wasn't given: reading an API key's details, here its own.
-// Don't test this with a list. Lists leave out what the key can't see instead of refusing.
-async function tryMore(starter: Kernel) {
-  try {
-    await starter.apiKeys.retrieve(keyId);
-  } catch (e) {
-    if ((e as { status?: number }).status !== 403) throw e;
-    return console.log('the same key, asked to look up an API key: refused (403)');
-  }
-  throw new Error('The limited key could look up API keys. It should not be able to.');
-}
-
-async function cleanUp(what: string, remove: () => Promise<unknown>) {
-  try {
-    await remove();
-    console.log(`${what} deleted`);
-  } catch (e) {
-    console.warn(`Could not delete the ${what}. Delete it in the Kernel dashboard. ${(e as Error).message}`);
-  }
 }

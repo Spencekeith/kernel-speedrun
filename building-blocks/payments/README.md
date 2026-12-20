@@ -42,7 +42,7 @@ vault deleted
 ## How it works
 
 1. **Attach a vault.** The script creates a vault and attaches it when it creates the browser. It can't be attached later.
-2. **Shop with WebMCP.** The mock shop offers two tools to agents, `search_products` and `add_to_cart`. The script calls them instead of working out which buttons to click.
+2. **Find the item.** The mock shop offers tools to agents, so the script calls those instead of working out which buttons to click. [WebMCP](../webmcp) shows how that works.
 3. **Check the total.** It reads the total from the page and stops if it's over the limit. No card is stored until this passes.
 4. **Store the card.** The card goes into the vault for this one purchase, tied to the shop's address, and expires in 10 minutes.
 5. **Fill and submit.** Kernel types the card into the form and reports whether it worked, not what it typed. The script then places the order once and reads the shop's confirmation.
@@ -57,4 +57,3 @@ There's no AI in this one. The steps are fixed, so you can see what each part do
 - **The card is on the page once it's filled.** An agent that can run code in that browser could read it. Fill and submit from your own code.
 - **Kernel doesn't enforce the amount.** Check the total yourself and set a limit with whoever issues the card.
 - **Never retry a payment automatically.** If you don't know whether it went through, check with the shop.
-- Few sites offer WebMCP tools yet. It's a draft standard, so plan to use the page itself as well.

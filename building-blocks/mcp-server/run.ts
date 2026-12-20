@@ -1,7 +1,7 @@
 // MCP server: give Claude a Kernel browser as a set of ready-made tools, instead of writing the tools yourself.
 // Claude opens a browser, finds the cheapest travel book in a practice shop and reports it.
 //
-//   npx tsx building-blocks/mcp-and-eve/run.ts
+//   npx tsx building-blocks/mcp-server/run.ts
 //
 // Needs ANTHROPIC_API_KEY as well as KERNEL_API_KEY. Each run uses Claude, which costs money.
 import Anthropic from '@anthropic-ai/sdk';
@@ -20,7 +20,7 @@ const SHOP = 'https://books.toscrape.com/catalogue/category/books/travel_2/index
 const TASK = `Open ${SHOP} in a Kernel browser and find the cheapest book listed. Delete the browser when you're done. Reply with only the book's full title and its price.`;
 
 const kernel = client(); // also loads .env
-const RUN = { app: 'kernel-speedrun', block: 'mcp-and-eve', run: String(Date.now()) };
+const RUN = { app: 'kernel-speedrun', block: 'mcp-server', run: String(Date.now()) };
 
 const mcp = new Client({ name: 'kernel-speedrun', version: '0.1.0' });
 await mcp.connect(new StreamableHTTPClientTransport(new URL('https://mcp.onkernel.com/mcp'), {

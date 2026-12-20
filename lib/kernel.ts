@@ -45,6 +45,15 @@ export async function withBrowser<T>(kernel: Kernel, opts: SessionOpts, fn: (bro
   }
 }
 
+// Permissions are written per project. This finds the only project, or the one called "default".
+export async function defaultProject(kernel: Kernel): Promise<string> {
+  const projects = [];
+  for await (const p of kernel.projects.list()) projects.push(p);
+  const chosen = projects.length === 1 ? projects[0] : projects.find((p) => p.name.toLowerCase() === 'default');
+  if (!chosen) throw new Error(`Can't tell which project to use: ${projects.map((p) => p.name).join(', ')}`);
+  return chosen.id;
+}
+
 // Stops the recording and downloads it to replays/. Must run before the browser is deleted.
 async function saveReplay(kernel: Kernel, browser: Browser, block: string): Promise<string | undefined> {
   const replayId = browser.replay?.replay_id;
