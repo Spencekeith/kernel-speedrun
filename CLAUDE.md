@@ -12,6 +12,7 @@ Demos of what you can do with Kernel, built on its public SDK: small building bl
 
 ## Layout
 - `building-blocks/<name>/`: `run.ts` plus a README. Each shows what one part of Kernel can do. They share the root install, the root `.env` and `lib/kernel.ts`.
+- `.github/workflows/workload-identity.yml`: the GitHub Actions job for `building-blocks/api-keys/workload-identity.ts`. Skipped until the repository variable `KERNEL_FEDERATION_RULE_ID` is set.
 - `lib/kernel.ts`: opening, recording and closing a browser. Keep it small. The Kernel calls a block is about belong in its own `run.ts`, where a reader can see them.
 - `use-cases/<name>/`: standalone npm workspaces. Each solves a whole problem for one kind of customer. They never import from `lib/` or `building-blocks/`.
 - `site/index.html`: the map. All of its content is in the data block at the top of the script.
