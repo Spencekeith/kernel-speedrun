@@ -18,9 +18,7 @@
   main { display:flex; align-items:flex-start; padding:0 12px 8px; }
   #stage { flex:1; min-width:0; position:sticky; top:0; }
   svg { width:100%; height:auto; display:block; }
-  .legend { display:flex; gap:20px; padding:4px 14px 0; color:var(--mute); font-size:13px; flex-wrap:wrap; }
-  .legend i { display:inline-block; width:16px; height:10px; border-radius:50%; border:1.5px solid var(--ink); margin-right:6px; vertical-align:-1px; background:#fff; }
-  .legend i.planned { border-style:dashed; }
+  .legend { padding:4px 14px 0; color:var(--mute); font-size:13px; }
   .node { cursor:pointer; }
   .node rect { fill:var(--fill, #fff); stroke:var(--edge, var(--ink)); stroke-width:1.6; transition:transform .12s; transform-box:fill-box; transform-origin:center; }
   .node.planned rect { stroke-dasharray:3.5 3; }
@@ -87,10 +85,7 @@
 <main>
   <div id="stage">
     <svg id="map" viewBox="10 48 1060 806" aria-label="Map of the building blocks and use cases"></svg>
-    <div class="legend">
-      <span><i></i>built</span><span><i class="planned"></i>planned</span>
-      <span>Use the arrow keys to move between them.</span>
-    </div>
+    <div class="legend">Use the arrow keys to move between them.</div>
     <div id="list"></div>
   </div>
   <aside id="panel" aria-live="polite"><div class="card" id="card"></div></aside>
@@ -188,10 +183,11 @@ const CASES = [
     asks: [['Can it look up the person who signed up?', 'It researches companies only, by design.']] },
 ];
 // Map nodes. kind: block | case. (u, v) is the position on the island.
-// The blocks climb from the bottom corner, weaving right and left.
-const WEAVE = [0, .17, .33, .49, .56, .36, .13, -.08, -.28, -.45, -.33, -.17, 0]; // left or right of the middle
+// The blocks climb from the bottom corner in rows, the road turning back at the end of each one.
+// [height up the island (0 top to 2 bottom), left or right of the middle]
+const PLACES = [[1.75, 0], [1.5, -.22], [1.5, .22], [1.25, .35], [1.25, -.35], [1, -.6], [1, 0], [1, .6], [.75, .35], [.75, -.35], [.5, -.22], [.5, .22], [.25, 0]];
 const NODES = [
-  ...BLOCKS.map((d, i) => { const up = 1.81 - i * .135, side = WEAVE[i]; return { ...d, kind: 'block', num: String(i + 1), world: 'blocks', label: d.label || d.title, u: (up + side) / 2, v: (up - side) / 2, built: !!d.code, uses: [] }; }),
+  ...BLOCKS.map((d, i) => { const [up, side] = PLACES[i]; return { ...d, kind: 'block', num: String(i + 1), world: 'blocks', label: d.label || d.title, u: (up + side) / 2, v: (up - side) / 2, built: !!d.code, uses: [] }; }),
   ...CASES.map(c => ({ ...c, kind: 'case', num: '', label: c.title, u: .68, v: .68, built: !!c.code, uses: [...new Set(c.steps.flatMap(s => s[2]))] })),
 ];
 const START = 'browsers';
@@ -215,7 +211,6 @@ const JUMP = 34; // how high the sprite goes between islands
 for (const key in WORLDS) {
   const W = WORLDS[key], T = 26, g = el('g'), isBlocks = key === 'blocks';
   const [a, b, c, d] = [pt(W,0,0), pt(W,1,0), pt(W,1,1), pt(W,0,1)], dn = p => [p[0], p[1] + T];
-  if (!isBlocks) el('ellipse', { cx: W.cx, cy: W.cy + W.w / 2 + 66, rx: W.w * .5, ry: 9, fill: '#23211e', opacity: .09 }, g); // the use cases float
   poly([d, c, dn(c), dn(d)], W.l, g); poly([c, b, dn(b), dn(c)], W.r, g); poly([a, b, c, d], W.top, g);
   const core = NODES.filter(l => l.world === key);
   // The road, in the color of the section it leads to.
@@ -237,6 +232,8 @@ for (const key in WORLDS) {
   if (isBlocks) el('text', { x: bx, y: by + T + 24, class: 'wname' }, g, W.name);
   el('text', { x: bx, y: by + T + (isBlocks ? 45 : 20), class: 'wtag' }, g, W.tag);
 }
+el('text', { x: 540, y: 76, class: 'wname' }, svg, 'Use cases');
+el('text', { x: 540, y: 97, class: 'wtag' }, svg, 'each one built from the blocks below');
 // The color key, in the empty corner.
 Object.values(SECTIONS).forEach((k, i) => { const y = 694 + i * 28;
   el('rect', { x: 22, y: y - 13, width: 34, height: 18, rx: 9, fill: k.fill, stroke: k.line, 'stroke-width': 1.6 });
