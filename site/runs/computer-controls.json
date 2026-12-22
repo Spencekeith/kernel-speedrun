@@ -1,0 +1,28 @@
+{
+  "command": "run.ts <site>",
+  "date": "2026-12-22",
+  "ms": 21996,
+  "lines": [
+    [2206,"browser ... ready in 1867 ms (headful)"],
+    [4911,"  screenshot {}"],
+    [7572,"  left_click {\"coordinate\":[640,241]}"],
+    [10310,"  type {\"text\":\"billing@clinic.example\"}"],
+    [11330,"  left_click {\"coordinate\":[640,326]}"],
+    [13157,"  type {\"text\":\"{{password}}\"}"],
+    [13895,"  left_click {\"coordinate\":[640,391]}"],
+    [15607,"  wait {\"duration\":2}"],
+    [17609,"  screenshot {}"],
+    [20381,""],
+    [20381,"Sign-in worked: the page now shows the Claims table, \"Signed in as billing@clinic.example\". Three of the five claims haven't been paid:"],
+    [20381,""],
+    [20381,"MCK-10432 — In review — Received 2026-11-10"],
+    [20381,"MCK-10440 — Denied — Missing referral number"],
+    [20381,"MCK-10452 — Pending information — Records requested 2026-11-30"],
+    [20381,""],
+    [20381,"The other two, MCK-10431 and MCK-10447, are marked Paid."],
+    [20381,""],
+    [20382,"3 turns, 10298 tokens in, 5047 from cache, 405 out"],
+    [20442,"checked: all 3 unpaid claims are in the answer"],
+    [21912,"replay: replays/computer-controls-2026-12-22T16-16-18-148Z.mp4"]
+  ]
+}

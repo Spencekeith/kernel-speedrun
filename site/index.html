@@ -59,9 +59,11 @@
   pre { margin:12px 0 0; padding:12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.55 ui-monospace, Menlo, monospace; background:#23211e; color:#f1ede4; }
   pre .c { color:#a39d91; } pre .s { color:#f2b48a; }
   pre.out { background:#efece4; color:var(--ink); } pre.wide { white-space:pre; overflow-x:auto; overflow-wrap:normal; }
+  pre.out .cmd { color:var(--mute); } pre.out .wait { visibility:hidden; }
   .card .clips { margin-top:8px; }
   .lab { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:16px 0 0; font-size:13px; font-weight:600; }
   .lab code { font:400 12px ui-monospace, Menlo, monospace; color:var(--mute); }
+  .lab .ctl { display:inline-flex; align-items:baseline; gap:8px; } .card .lab button { font-size:12px; font-weight:400; padding:1px 10px; border-radius:99px; }
   .lab + pre, .lab + .video { margin-top:6px; }
   .small { color:var(--mute); font-size:13px; margin:12px 0 0; }
   #list { display:none; padding:4px 14px; }
@@ -357,6 +359,37 @@ function intro() {
 const links = ids => ids.map(id => `<button class="link" data-go="${id}">${esc(byId[id].title)}</button>`).join('');
 // Colors comments and strings, which is enough to make short code readable.
 const paint = code => code.replace(/(\/\/.*)|('[^'\n]*'|`[^`]*`)|[&<>]/g, (m, c, q) => c ? `<span class="c">${esc(c)}</span>` : q ? `<span class="s">${esc(q)}</span>` : esc(m));
+// A saved run replays in its Result box: the command is typed, then each line appears when the script printed it.
+// A wait is shown for at most RUSH ms, and the clock runs fast to cover it. A whole replay takes at most LONGEST ms.
+const RUSH = 2500, LONGEST = 9000, TYPING = 600;
+let replaying = 0; // goes up whenever a replay starts or ends, so an older one knows to stop
+// When each line is due, in ms after the command is entered.
+function pace(r) {
+  const waits = r.at.map((t, i) => t - (i ? r.at[i - 1] : r.from)), shown = waits.map(w => Math.min(w, RUSH));
+  const scale = Math.min(1, LONGEST / shown.reduce((a, b) => a + b, 0));
+  let sum = 0;
+  return { due: shown.map(w => sum += w * scale), rushed: scale < 1 || waits.some(w => w > RUSH) };
+}
+// Every line is in the box from the start, hidden, so the card doesn't change height as they appear.
+const frames = (output, r) => `<span class="cmd">$ <span class="typed"></span><span class="rest wait">${esc(r.command)}</span></span>\n${r.skipped ? '<span class="cmd">…</span>\n' : ''}${output.split('\n').map(line => `<span class="ln wait">${esc(line)}</span>`).join('\n')}`;
+function replay(box, r) {
+  const lines = [...box.querySelectorAll('.ln')], typed = box.querySelector('.typed'), rest = box.querySelector('.rest'), clock = box.querySelector('.clock'), button = box.querySelector('.again');
+  const { due } = pace(r), last = due.at(-1);
+  // p: ms since the command was entered. It is negative while the command is being typed.
+  const draw = p => {
+    const typedSoFar = p < 0 ? Math.round(r.command.length * Math.min(1, (p + TYPING) / (TYPING - 200))) : r.command.length;
+    typed.textContent = r.command.slice(0, typedSoFar); rest.textContent = r.command.slice(typedSoFar);
+    lines.forEach((line, i) => line.classList.toggle('wait', p < due[i]));
+    const i = due.findIndex(d => p < d), before = i > 0 ? r.at[i - 1] : r.from, since = i > 0 ? due[i - 1] : 0;
+    const real = i < 0 ? r.at.at(-1) : p < 0 ? r.from : before + (r.at[i] - before) * (p - since) / (due[i] - since || 1);
+    clock.textContent = (real / 1000).toFixed(1) + ' s';
+  };
+  const end = () => { replaying++; draw(Infinity); button.textContent = 'Replay'; button.onclick = play; };
+  const play = () => { const me = ++replaying, entered = performance.now() + TYPING; button.textContent = 'Skip'; button.onclick = end;
+    const frame = now => { if (me !== replaying || !clock.isConnected) return; if (now - entered >= last) return end(); draw(now - entered); requestAnimationFrame(frame); };
+    requestAnimationFrame(frame); };
+  matchMedia('(prefers-reduced-motion: reduce)').matches ? end() : play();
+}
 function select(id, quiet) {
   const l = byId[id]; if (!l) return;
   if (current) mark(current, false);
@@ -379,9 +412,11 @@ function select(id, quiet) {
     ${l.code ? `<p class="small"><a href="${REPO}/tree/main/${esc(l.code)}" target="_blank" rel="noopener">The full code on GitHub ↗</a></p>` : ''}
     <div class="nav"><button id="prev" ${i ? '' : 'disabled'}>← Back</button><button id="next" ${i < NODES.length - 1 ? '' : 'disabled'}>Next →</button></div>`;
   const buttons = card.querySelectorAll('.tabs:not(.clips) button');
-  const show = n => { const t = tabs[n]; buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === n));
+  const show = n => { const t = tabs[n], r = t.replay; buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === n));
     card.querySelector('#run').innerHTML = `<p class="lab"><span>Configuration</span>${t.run ? `<code title="How to run this one, from its folder">$ ${esc(t.run)}</code>` : ''}</p><pre tabindex="0" aria-label="Code">${paint(t.code)}</pre>
-      ${t.output || l.video ? `<p class="lab"><span>Result</span></p>` : ''}${t.output ? `<pre class="out" aria-label="Output">${esc(t.output)}</pre>` : ''}`; };
+      ${t.output || l.video ? `<p class="lab"><span>Result</span>${r ? `<span class="ctl"><code class="clock" title="Time since the command started"></code><button class="again"></button></span>` : ''}</p>` : ''}${t.output ? `<pre class="out${/[│┌]/.test(t.output) ? ' wide' : ''}" aria-label="Output">${r ? frames(t.output, r) : esc(t.output)}</pre>` : ''}
+      ${r ? `<p class="small cap">Replayed from ${r.skipped ? 'part of ' : ''}a run on ${new Date(r.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.${pace(r).rushed ? ' Long waits are shortened.' : ''}</p>` : ''}`;
+    if (r) replay(card.querySelector('#run'), r); };
   buttons.forEach((b, n) => b.onclick = () => show(n)); if (tabs.length) show(0);
   // Recordings play one after another. Each ends just after its result appears, so the last frame is held before the next starts.
   const clip = card.querySelector('.clip'), clipTabs = card.querySelectorAll('.clips button'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;

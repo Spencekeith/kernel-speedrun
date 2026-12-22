@@ -1,0 +1,9 @@
+{
+  "command": "run.ts",
+  "date": "2026-12-22",
+  "ms": 1839,
+  "lines": [
+    [750,"browser ... ready in 391 ms (headful)"],
+    [1742,"[playwright next to the browser] Example Domain (https://example.com/) in 992 ms"]
+  ]
+}

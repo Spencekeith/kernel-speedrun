@@ -24,6 +24,7 @@ Demos of what you can do with Kernel, built on its public SDK: small building bl
 - `npm run typecheck` checks `lib/` and `building-blocks/`
 - `npx tsc -p use-cases/<name>` checks a use case
 - `node site/dev.mjs` serves the map at http://localhost:4173
+- `node site/capture.mjs <name> [arguments]` runs a building block and saves what it printed, and when, to `site/runs/`. The map replays those runs. Run `make-snippets.mjs` after it
 - `node site/make-snippets.mjs` copies the code and output shown on the map from the building blocks and use cases. Run it after changing one
 
 ## Adding a building block

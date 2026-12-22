@@ -1,0 +1,25 @@
+{
+  "command": "run.ts",
+  "date": "2026-12-22",
+  "ms": 202873,
+  "lines": [
+    [759,"0 of 2 browsers ready after 0.18 s"],
+    [23740,"1 of 2 browsers ready after 23.16 s"],
+    [79726,"2 of 2 browsers ready after 79.14 s"],
+    [81747,""],
+    [81747,"create a browser:      2.02 s"],
+    [81937,"acquire from the pool: 0.13 s"],
+    [82424,""],
+    [82424,"four jobs, two browsers"],
+    [83754,"  job 3 waited 0.24 s for browser p4yl3d: Example Domain"],
+    [83962,"  job 1 waited 0.15 s for browser b0xwf7: Example Domain"],
+    [84773,"  job 2 waited 2.10 s for browser b0xwf7: Example Domain"],
+    [86717,"  job 4 waited 3.84 s for browser b0xwf7: Internet Assigned Numbers Authority"],
+    [87202,""],
+    [87202,"what the next user finds"],
+    [88678,"  reuse: true -> user=first (waited 0.14 s)"],
+    [200389,"  reuse: false -> no cookies (waited 57.72 s)"],
+    [202856,""],
+    [202856,"pool deleted"]
+  ]
+}
