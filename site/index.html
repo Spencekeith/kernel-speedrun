@@ -188,6 +188,12 @@ const CASES = [
     ] },
   { id: 'signup-triage', world: 'signups', title: 'Signup triage', code: 'use-cases/signup-triage',
     line: 'Research each new signup\'s company from its website, sort it by fit and draft the first reply.',
+    run: 'npm run triage -- --replay',
+    shows: 'One run on the sample file: 15 signups from real company domains, used as stand-ins. A script reads each company\'s site, and an agent looks closer when the first read isn\'t sure.',
+    clips: [
+      ['A script reads the site', 'media/signup-triage-script.mp4', 'kay.ai. The script opens the homepage, the product page and the careers section. From those three pages the model put it in tier A.'],
+      ['An agent looks closer', 'media/signup-triage-agent.mp4', 'ramp.com. The first read wasn\'t sure and gave tier C. The agent went to the company\'s engineering blog and found a post about its browser automation, and the tier changed to A.'],
+    ],
     steps: [
       ['Sort the email', 'Personal addresses go straight to self-serve. Only company domains are researched.', []],
       ['Read the company site', 'A script reads the homepage and a handful of other pages. If the site returns nothing, it tries once more in stealth mode.', ['browsers', 'site-access']],

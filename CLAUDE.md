@@ -39,4 +39,4 @@ Demos of what you can do with Kernel, built on its public SDK: small building bl
 - Claim status uses mock portals only, labeled as mocks. No real portals, credentials or patient data.
 - Nothing is called built, tested or supported unless it is. Planned work is marked as planned.
 - Write plainly: say what a thing does. No slogans, hype or made-up numbers.
-- Never commit `.env` or real signup lists. Recordings stay out too, except the trimmed clips of the mock portal in `site/media/`.
+- Never commit `.env` or real signup lists. Recordings stay out too, except the trimmed clips in `site/media/`.
