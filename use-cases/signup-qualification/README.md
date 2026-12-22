@@ -1,8 +1,8 @@
-# Signup triage
+# Signup qualification
 
 Part of [Kernel speedrun](../../README.md). This folder is a complete project on its own.
 
-Signup triage for self-serve products. When someone signs up with a work email, this reads their company's public website in a [Kernel](https://www.kernel.sh) cloud browser, works out what kind of customer they are, and drafts the first reply.
+Signup qualification for self-serve products. When someone signs up with a work email, this reads their company's public website in a [Kernel](https://www.kernel.sh) cloud browser, works out what kind of customer they are, and drafts the first reply.
 
 You describe your product and your best customers in one text file, `rubric.md`. The repo ships with a rubric written for Kernel itself as the example.
 
@@ -23,7 +23,7 @@ You need Node 20 or later, a Kernel API key ([dashboard.onkernel.com](https://da
 
 ```bash
 git clone https://github.com/Spencekeith/kernel-speedrun.git
-cd kernel-speedrun/use-cases/signup-triage
+cd kernel-speedrun/use-cases/signup-qualification
 npm install
 cp .env.example .env          # paste both keys into .env
 npm run triage -- --limit 3   # try three first

@@ -60,7 +60,7 @@ const PICKS = {
 };
 
 // What a use case printed: some text from the sample output in its README.
-const RESULTS = { 'claim-status': 'claims checked in', 'signup-triage': 'Wrote out/report.html' };
+const RESULTS = { 'claim-status': 'claims checked in', 'signup-qualification': 'Wrote out/report.html' };
 
 // The lines from the one starting with `first` to the next one at the same indent starting with `last`.
 function cut(lines, first, last, where) {

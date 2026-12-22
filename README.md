@@ -34,7 +34,7 @@ Each one is a complete example for a specific kind of team.
 
 | Use case | What it does | Status |
 |---|---|---|
-| [Signup triage](use-cases/signup-triage) | Researches each new signup's company from its website and drafts the first reply | Built |
+| [Signup qualification](use-cases/signup-qualification) | Researches each new signup's company from its website and drafts the first reply | Built |
 | [Claim status checks](use-cases/claim-status) | Checks claim status on several payer portals at once, and says so when it can't be sure | Built |
 
 Claim status runs against mock portals made for this repo and labeled as mocks. No real portals, credentials or patient data.

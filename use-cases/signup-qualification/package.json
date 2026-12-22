@@ -1,5 +1,5 @@
 {
-  "name": "signup-triage",
+  "name": "signup-qualification",
   "version": "0.6.0",
   "description": "Triage signups: read the company site with a Kernel browser, classify, draft the reply",
   "scripts": {
