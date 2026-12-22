@@ -38,9 +38,10 @@ const PICKS = {
     ['results over 30 days', [['const { groups } = await', '});']], { run: 'telemetry--history' }, 'run.ts --history'],
   ],
   'browser-pools': [
-    ['create or acquire', [['await kernel.browserPools.create', 'await kernel.browserPools.create'], ['const fresh = await', 'const fresh = await'], ['const browser = await kernel.browserPools.acquire', 'const browser = await kernel.browserPools.acquire']], ['reuse: true ->', 'create a browser:', 'acquire from the pool:']],
-    ['four jobs, two browsers', [['await Promise.all(pages', '}));']], ['reuse: true ->', 'job 1 waited', 'job 3 waited']],
-    ['reuse: true or false', [['await inBrowser(first', 'await release(first, reuse)'], ['const next = await acquire', 'const cookies = await']], ['reuse: true ->', 'reuse: true', 'reuse: false']],
+    ['create or acquire', [['await kernel.browserPools.create', 'await kernel.browserPools.create'], ['const fresh = await', 'const fresh = await'], ['const browser = await kernel.browserPools.acquire', 'const browser = await kernel.browserPools.acquire']], { run: 'browser-pools', first: '0 of 2 browsers', last: 'acquire from the pool:' }],
+    // The jobs finish in a different order each time. These are the first and last job lines of the saved run.
+    ['four jobs, two browsers', [['await Promise.all(pages', '}));']], { run: 'browser-pools', first: 'job 3 waited', last: 'job 4 waited' }],
+    ['reuse: true or false', [['await inBrowser(first', 'await release(first, reuse)'], ['const next = await acquire', 'const cookies = await']], { run: 'browser-pools', first: 'reuse: true', last: 'reuse: false' }],
   ],
   apps: [
     ['run.ts', [['const appPolicy', '};'], ['const { id } = await kernel.invocations', '});']], { run: 'apps' }],
@@ -80,9 +81,9 @@ function cut(lines, first, last, where) {
 // `from` is when the line before the first one appeared, so the wait for the first one is known.
 async function saved({ run, first, last }, where) {
   const { command, date, lines } = JSON.parse(await readFile(new URL(`runs/${run}.json`, import.meta.url), 'utf8'));
-  const [from, to] = first ? range(lines.map(([, text]) => text), first, last, where) : [0, lines.length - 1];
+  const [from, to, indent] = first ? range(lines.map(([, text]) => text), first, last, where) : [0, lines.length - 1, 0];
   const part = lines.slice(from, to + 1);
-  return { output: part.map(([, text]) => text).join('\n'), replay: { command, date, from: from ? lines[from - 1][0] : 0, ...(from ? { skipped: true } : {}), at: part.map(([at]) => at) } };
+  return { output: part.map(([, text]) => text.slice(indent)).join('\n'), replay: { command, date, from: from ? lines[from - 1][0] : 0, ...(from ? { skipped: true } : {}), at: part.map(([at]) => at) } };
 }
 
 // The sample output in a README: its code fences with no language.

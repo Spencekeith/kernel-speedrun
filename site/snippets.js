@@ -243,17 +243,52 @@ const SNIPPETS = {
     {
       "name": "create or acquire",
       "code": "await kernel.browserPools.create({ name: POOL, size: SIZE, timeout_seconds: IDLE_LIMIT, ...SETTINGS });\n\nconst fresh = await kernel.browsers.create({ timeout_seconds: IDLE_LIMIT, ...SETTINGS });\n\nconst browser = await kernel.browserPools.acquire(POOL, { acquire_timeout_seconds: 90 });",
-      "output": "create a browser:      1.15 s\nacquire from the pool: 0.15 s"
+      "output": "0 of 2 browsers ready after 0.18 s\n1 of 2 browsers ready after 23.16 s\n2 of 2 browsers ready after 79.14 s\n\ncreate a browser:      2.02 s\nacquire from the pool: 0.13 s",
+      "replay": {
+        "command": "run.ts",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          759,
+          23740,
+          79726,
+          81747,
+          81747,
+          81937
+        ]
+      }
     },
     {
       "name": "four jobs, two browsers",
       "code": "await Promise.all(pages.map(async (url, i) => {\n  const started = performance.now();\n  const id = await acquire();\n  const waited = seconds(started);\n  try {\n    const title = await inBrowser(id, `await page.goto(${JSON.stringify(url)}); return page.title()`);\n    console.log(`  job ${i + 1} waited ${waited} for browser ${id.slice(0, 6)}: ${title}`);\n  } finally {\n    await release(id, true);\n  }\n}));",
-      "output": "job 1 waited 0.14 s for browser f75i2v: Example Domain\njob 4 waited 0.26 s for browser uovktd: Internet Assigned Numbers Authority\njob 2 waited 2.00 s for browser f75i2v: Example Domain\njob 3 waited 3.92 s for browser f75i2v: Example Domain"
+      "output": "job 3 waited 0.24 s for browser p4yl3d: Example Domain\njob 1 waited 0.15 s for browser b0xwf7: Example Domain\njob 2 waited 2.10 s for browser b0xwf7: Example Domain\njob 4 waited 3.84 s for browser b0xwf7: Internet Assigned Numbers Authority",
+      "replay": {
+        "command": "run.ts",
+        "date": "2026-12-22",
+        "from": 82424,
+        "skipped": true,
+        "at": [
+          83754,
+          83962,
+          84773,
+          86717
+        ]
+      }
     },
     {
       "name": "reuse: true or false",
       "code": "await inBrowser(first, `await context.addCookies([{ name: 'user', value: 'first', url: 'https://example.com' }])`);\nawait release(first, reuse);\n\nconst next = await acquire();\nconst waited = seconds(started);\nconst cookies = await inBrowser(next, `return (await context.cookies('https://example.com')).map((c) => c.name + '=' + c.value)`) as string[];",
-      "output": "reuse: true -> user=first (waited 0.14 s)\nreuse: false -> no cookies (waited 58.06 s)"
+      "output": "reuse: true -> user=first (waited 0.14 s)\nreuse: false -> no cookies (waited 57.72 s)",
+      "replay": {
+        "command": "run.ts",
+        "date": "2026-12-22",
+        "from": 87202,
+        "skipped": true,
+        "at": [
+          88678,
+          200389
+        ]
+      }
     }
   ],
   "apps": [
