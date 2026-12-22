@@ -1,0 +1,15 @@
+{
+  "command": "run.ts <site>",
+  "date": "2026-12-22",
+  "ms": 15328,
+  "lines": [
+    [968,"browser ... ready in 253 ms (headful)"],
+    [2575,"found 2, cheapest: Lined notebook, $12.00"],
+    [3185,"total with shipping: $17.00, under the $20.00 limit"],
+    [3360,"what Kernel gives back about the card: {\"brand\":\"visa\",\"last4\":\"4242\"}"],
+    [13880,"fill: completed"],
+    [14117,"the shop says: Order MOCK-5304 placed: $17.00, card ending 4242"],
+    [15007,"the same card on example.com: refused (403 destination is not authorized; no fields were written. inspect the browser page and item state, fix the cause, then retry the fill; fill never submits the form)"],
+    [15304,"vault deleted"]
+  ]
+}

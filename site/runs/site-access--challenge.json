@@ -1,0 +1,16 @@
+{
+  "command": "run.ts --challenge",
+  "date": "2026-12-22",
+  "ms": 29557,
+  "lines": [
+    [794,"browser ... ready in 582 ms (headful)"],
+    [29270,"captcha_solve_result: success after 1.1 s"],
+    [29270,"captcha_solve_result: success after 1.1 s"],
+    [29270,"captcha_solve_result: success after 1.1 s"],
+    [29270,"captcha_solve_result: success after 1.1 s"],
+    [29270,"captcha_solve_result: success after 1.2 s"],
+    [29270,"captcha_solve_result: success after 1.2 s"],
+    [29270,"captcha_solve_result: success after 1.2 s"],
+    [29459,"the site says: Verification Success... Hooray!"]
+  ]
+}

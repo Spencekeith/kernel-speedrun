@@ -1,0 +1,13 @@
+{
+  "command": "run.ts",
+  "date": "2026-12-22",
+  "ms": 2595,
+  "lines": [
+    [948,"browser ... ready in 290 ms (headless)"],
+    [2080,"open a page: Example Domain"],
+    [2257,"look up an API key: refused (403)"],
+    [2404,"list API keys: the limited key sees 0, your own key sees 3"],
+    [2519,"key deleted"],
+    [2574,"use it again: refused (401)"]
+  ]
+}

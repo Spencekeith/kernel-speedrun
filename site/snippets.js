@@ -91,8 +91,24 @@ const SNIPPETS = {
     {
       "name": "solve a CAPTCHA",
       "code": "create: {\n  challenge_handling: { enabled: true },\n  proxy: { mode: 'auto' },\n  telemetry: { browser: { captcha: { enabled: true } } }, // reports what the solver did\n},\n\n// Nothing here touches the CAPTCHA. Kernel's solver works on its own, so the script only waits for the answer.\nconst deadline = Date.now() + CAPTCHA_WAIT * 1000;\nlet solved = false;\nwhile (!solved && Date.now() < deadline) {\n  await new Promise((r) => setTimeout(r, 2000));\n  solved = Boolean(await run(id, `return page.locator('#g-recaptcha-response').inputValue()`));\n}\n\nconst reply = await run(id, `\n  await page.click('#recaptcha-demo-submit');\n  await page.waitForLoadState();\n  return page.innerText('body');\n`) as string;",
-      "output": "captcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.2 s\nthe site says: Verification Success... Hooray!",
-      "run": "run.ts --challenge"
+      "run": "run.ts --challenge",
+      "output": "browser ... ready in 582 ms (headful)\ncaptcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.2 s\ncaptcha_solve_result: success after 1.2 s\ncaptcha_solve_result: success after 1.2 s\nthe site says: Verification Success... Hooray!",
+      "replay": {
+        "command": "run.ts --challenge",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          794,
+          29270,
+          29270,
+          29270,
+          29270,
+          29270,
+          29270,
+          29270,
+          29459
+        ]
+      }
     }
   ],
   "egress-allowlists": [
@@ -379,15 +395,43 @@ const SNIPPETS = {
     {
       "name": "run.ts",
       "code": "policy: {\n  // Anything not listed here is refused.\n  statements: ['browsers:create', 'browsers:use', 'browsers:delete'].map((action) => ({ action, resource: `projects/${project}/*` })),\n},\n\nconst lookup = await attempt(() => limited.apiKeys.retrieve(key.id));\n\nawait kernel.apiKeys.delete(key.id);\ndeleted = true;\nconsole.log('key deleted');\nconsole.log(`use it again: ${await attempt(() => limited.browsers.list())}`);",
-      "output": "open a page: Example Domain\nlook up an API key: refused (403)\nlist API keys: the limited key sees 0, your own key sees 3\nkey deleted\nuse it again: refused (401)"
+      "output": "browser ... ready in 290 ms (headless)\nopen a page: Example Domain\nlook up an API key: refused (403)\nlist API keys: the limited key sees 0, your own key sees 3\nkey deleted\nuse it again: refused (401)",
+      "replay": {
+        "command": "run.ts",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          948,
+          2080,
+          2257,
+          2404,
+          2519,
+          2574
+        ]
+      }
     }
   ],
   "payments": [
     {
       "name": "the whole purchase",
       "code": "const FIELDS = [\n  { field: 'billing_name', selector: '#name' },\n  { field: 'number', selector: '#number' },\n  { field: 'expiration', format: 'MM/YY', selector: '#expiry' },\n  { field: 'cvc', selector: '#cvc' },\n] as const;\n\nconst result = await kernel.vaults.items.performOperation('card', {\n  id_or_name: vault.id, type: 'fill', browser_id: browser, page_url, fields: [...FIELDS],\n}, { maxRetries: 0 });",
-      "output": "found 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nwhat Kernel gives back about the card: {\"brand\":\"visa\",\"last4\":\"4242\"}\nfill: completed\nthe shop says: Order MOCK-25937 placed: $17.00, card ending 4242\nthe same card on example.com: refused (403 destination is not authorized; no fields were written. ...)\nvault deleted",
-      "run": "run.ts <site>"
+      "run": "run.ts <site>",
+      "output": "browser ... ready in 253 ms (headful)\nfound 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nwhat Kernel gives back about the card: {\"brand\":\"visa\",\"last4\":\"4242\"}\nfill: completed\nthe shop says: Order MOCK-5304 placed: $17.00, card ending 4242\nthe same card on example.com: refused (403 destination is not authorized; no fields were written. inspect the browser page and item state, fix the cause, then retry the fill; fill never submits the form)\nvault deleted",
+      "replay": {
+        "command": "run.ts <site>",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          968,
+          2575,
+          3185,
+          3360,
+          13880,
+          14117,
+          15007,
+          15304
+        ]
+      }
     },
     {
       "name": "check the total and stop",

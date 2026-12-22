@@ -18,7 +18,7 @@ const PICKS = {
   ],
   'site-access': [
     ['proxy and signed requests', [['// `auto` means', "withBrowser(kernel, { block: 'site-access', create: { challenge"], ["withBrowser(kernel, { block: 'site-access', create: { extensions", "withBrowser(kernel, { block: 'site-access', create: { extensions"]], { run: 'site-access' }, 'run.ts <site>'],
-    ['solve a CAPTCHA', [['create: {', '},'], ['// Nothing here touches', '}'], ['const reply = await', '`) as string;']], ['captcha_solve_result'], 'run.ts --challenge'],
+    ['solve a CAPTCHA', [['create: {', '},'], ['// Nothing here touches', '}'], ['const reply = await', '`) as string;']], { run: 'site-access--challenge' }, 'run.ts --challenge'],
   ],
   'egress-allowlists': [
     ['run.ts', [['create: allowedHosts', 'create: allowedHosts'], ["results['page sends data", '`);'], ["results['script sends", "results['script sends"]], { run: 'egress-allowlists' }],
@@ -53,10 +53,10 @@ const PICKS = {
     ['run.ts', [['const ALLOWED', 'const ALLOWED'], ['const { tools } = await', 'const allowed = tools'], ['const runner = new', '});']], { run: 'mcp-server' }],
   ],
   'api-keys': [
-    ['run.ts', [['policy: {', '},'], ['const lookup = await', 'const lookup = await'], ['await kernel.apiKeys.delete(key.id);', 'console.log(`use it again']], ['look up an API key']],
+    ['run.ts', [['policy: {', '},'], ['const lookup = await', 'const lookup = await'], ['await kernel.apiKeys.delete(key.id);', 'console.log(`use it again']], { run: 'api-keys' }],
   ],
   payments: [
-    ['the whole purchase', [['const FIELDS', '] as const;'], ['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], ['fill: completed'], 'run.ts <site>'],
+    ['the whole purchase', [['const FIELDS', '] as const;'], ['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], { run: 'payments' }, 'run.ts <site>'],
     ['check the total and stop', [['const { products } = await callTool', 'const { products } = await callTool'], ['// Check the total on the page', "if (args.includes('--stop"]], { run: 'payments--stop-before-paying' }, 'run.ts <site> --stop-before-paying'],
   ],
 };
