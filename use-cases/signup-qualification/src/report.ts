@@ -74,7 +74,7 @@ export function renderHtml(results: TriageResult[], videos: Record<string, strin
   }).join('\n');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Signup triage</title>
+<title>Signup qualification</title>
 <style>
 :root { --bg:#f6f7f8; --panel:#fff; --ink:#16202b; --soft:#586574; --line:#dde2e7; --a:#0f7b5f; --b:#b26a00; --c:#7a8591; --quote:#f1f4f6; --link:#1d5fd1; --hover:#f3f6f9; }
 @media (prefers-color-scheme: dark) { :root { --bg:#10151b; --panel:#182029; --ink:#e7ecf1; --soft:#9aa7b4; --line:#2a3541; --a:#3ecf9f; --b:#f0a93b; --c:#8793a0; --quote:#1f2933; --link:#7fb0ff; --hover:#1d2731; } }
@@ -129,7 +129,7 @@ footer { color:var(--soft); font-size:13px; margin-top:28px; max-width:75ch; }
   .detail > td { padding-right:12px; }
 }
 </style></head><body><main>
-<h1>Signup triage</h1>
+<h1>Signup qualification</h1>
 <p class="sub">${results.length} signups read on ${date}. Each company's public site was opened in a Kernel browser, then classified and tiered for ${esc(meta.product)}.${meta.sample ? ' Sample input: these are stand-in domains, not real signups.' : ''}</p>
 <div class="bar" role="group" aria-label="Filter by tier">
   <button type="button" data-filter="all" aria-pressed="true">All ${results.length}</button>

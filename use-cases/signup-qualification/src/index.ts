@@ -96,7 +96,7 @@ async function main() {
   // Saved so the page can be rebuilt with `npm run report` without reading the sites again.
   writeFileSync('out/results.json', JSON.stringify({ results: results.map(({ replayVideo, agentVideo, ...r }) => r), videos, meta }));
   writeFileSync('out/report.html', renderHtml(results, videos, meta));
-  const md = [`# Signup triage`, `${results.length} signups, ${new Date().toISOString().slice(0, 10)}. Company sites read with Kernel browsers.`];
+  const md = [`# Signup qualification`, `${results.length} signups, ${new Date().toISOString().slice(0, 10)}. Company sites read with Kernel browsers.`];
   for (const t of ['A', 'B', 'C'] as const) {
     const group = results.filter((r) => r.tier === t);
     if (group.length) md.push(`## ${rubric.actions[t] === `Tier ${t}` ? `Tier ${t}` : `Tier ${t}: ${rubric.actions[t]}`} (${group.length})`, ...group.map((r) => section(r, rubric)));

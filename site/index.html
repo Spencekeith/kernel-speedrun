@@ -106,7 +106,7 @@ const REPO = 'https://github.com/Spencekeith/kernel-speedrun';
 const DOCS = 'https://www.kernel.sh/docs/';
 const WORLDS = {
   claims: { name: 'Claim status checks', tag: 'for healthcare billing teams', cx: 270, cy: 765, w: 165, top: '#d7e2f3', l: '#a9bbd9', r: '#93a7c8' },
-  signups: { name: 'Signup triage', tag: 'for growth teams at software companies', cx: 810, cy: 765, w: 165, top: '#f4e5bd', l: '#d9c182', r: '#c7ad69' },
+  signups: { name: 'Signup qualification', tag: 'for growth teams at software companies', cx: 810, cy: 765, w: 165, top: '#f4e5bd', l: '#d9c182', r: '#c7ad69' },
   blocks: { name: 'Building blocks', tag: 'what Kernel can do, one short script each', cx: 540, cy: 320, w: 460, top: '#dcebe1', l: '#9cc4ad', r: '#84b097' },
 };
 // The sections Kernel's docs use, with a color for each.
@@ -186,13 +186,13 @@ const CASES = [
       ['Can it handle patient data?', 'Kernel documents HIPAA support on its Enterprise plan. This project uses made-up claims only.'],
       ['What if the payer has an API or a clearinghouse feed?', 'Use that. A browser is for the payers that have neither.'],
     ] },
-  { id: 'signup-triage', world: 'signups', title: 'Signup triage', code: 'use-cases/signup-triage',
+  { id: 'signup-qualification', world: 'signups', title: 'Signup qualification', code: 'use-cases/signup-qualification',
     line: 'Research each new signup\'s company from its website, sort it by fit and draft the first reply.',
     run: 'npm run triage -- --replay',
     shows: 'One run on the sample file: 15 signups from real company domains, used as stand-ins. A script reads each company\'s site, and an agent looks closer when the first read isn\'t sure.',
     clips: [
-      ['A script reads the site', 'media/signup-triage-script.mp4', 'kay.ai. The script opens the homepage, the product page and the careers section. From those three pages the model put it in tier A.'],
-      ['An agent looks closer', 'media/signup-triage-agent.mp4', 'ramp.com. The first read wasn\'t sure and gave tier C. The agent went to the company\'s engineering blog and found a post about its browser automation, and the tier changed to A.'],
+      ['A script reads the site', 'media/signup-qualification-script.mp4', 'kay.ai. The script opens the homepage, the product page and the careers section. From those three pages the model put it in tier A.'],
+      ['An agent looks closer', 'media/signup-qualification-agent.mp4', 'ramp.com. The first read wasn\'t sure and gave tier C. The agent went to the company\'s engineering blog and found a post about its browser automation, and the tier changed to A.'],
     ],
     steps: [
       ['Sort the email', 'Personal addresses go straight to self-serve. Only company domains are researched.', []],
