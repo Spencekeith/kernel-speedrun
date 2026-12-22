@@ -1,0 +1,17 @@
+{
+  "command": "run.ts <site>",
+  "date": "2026-12-22",
+  "ms": 4519,
+  "lines": [
+    [632,"browser ... ready in 427 ms (headless)"],
+    [2936,"browser ... ready in 533 ms (headless)"],
+    [4498,"┌───────────────────────┬──────────────┬─────────────────┐"],
+    [4498,"│ (index)               │ no allowlist │ portal only     │"],
+    [4498,"├───────────────────────┼──────────────┼─────────────────┤"],
+    [4498,"│ open the portal       │ 'reached'    │ 'reached'       │"],
+    [4498,"│ page sends data out   │ 'reached'    │ 'refused (403)' │"],
+    [4498,"│ browser opens a link  │ 'reached'    │ 'refused (403)' │"],
+    [4498,"│ script sends data out │ 'reached'    │ 'reached'       │"],
+    [4498,"└───────────────────────┴──────────────┴─────────────────┘"]
+  ]
+}

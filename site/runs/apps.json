@@ -1,0 +1,24 @@
+{
+  "command": "run.ts <site>",
+  "date": "2026-12-22",
+  "ms": 25293,
+  "lines": [
+    [18453,"app deployed in 18 s"],
+    [23446,"the app downloaded /home/kernel/Downloads/claims.csv"],
+    [23446,""],
+    [23446,"claim,service_date,billed,status,note"],
+    [23446,"MCK-10431,2026-11-03,240.00,Paid,Paid 2026-11-24"],
+    [23446,"MCK-10432,2026-11-04,1180.50,In review,Received 2026-11-10"],
+    [23446,"MCK-10440,2026-11-09,95.00,Denied,Missing referral number"],
+    [23446,"MCK-10447,2026-11-12,410.00,Paid,Paid 2026-12-01"],
+    [23446,"MCK-10452,2026-11-18,675.25,Pending information,Records requested 2026-11-30"],
+    [23446,""],
+    [23446,"billed, by status:"],
+    [23446,"In review: $1180.50"],
+    [23446,"Denied: $95.00"],
+    [23446,"Pending information: $675.25"],
+    [23446,"Paid: $650.00"],
+    [23446,""],
+    [25271,"deployment deleted"]
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "command": "run.ts <site> --stop-before-paying",
+  "date": "2026-12-22",
+  "ms": 3276,
+  "lines": [
+    [831,"browser ... ready in 236 ms (headful)"],
+    [2348,"found 2, cheapest: Lined notebook, $12.00"],
+    [2959,"total with shipping: $17.00, under the $20.00 limit"],
+    [2959,"stopping before paying"],
+    [3254,"vault deleted"]
+  ]
+}

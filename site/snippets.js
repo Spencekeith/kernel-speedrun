@@ -4,34 +4,89 @@ const SNIPPETS = {
     {
       "name": "next to the browser",
       "code": "const res = await kernel.browsers.playwright.execute(browser.session_id, {\n  code: `\n    await page.goto(${JSON.stringify(url)}, { waitUntil: 'domcontentloaded' });\n    return { title: await page.title(), url: page.url() };\n  `,\n  timeout_sec: 60,\n});",
-      "output": "browser ... ready in 349 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 937 ms",
-      "run": "run.ts"
+      "run": "run.ts",
+      "output": "browser ... ready in 391 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 992 ms",
+      "replay": {
+        "command": "run.ts",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          750,
+          1742
+        ]
+      }
     },
     {
       "name": "over CDP",
       "code": "const remote = await chromium.connectOverCDP(browser.cdp_ws_url);\nconst context = remote.contexts()[0] ?? (await remote.newContext());\nconst page = context.pages()[0] ?? (await context.newPage());\nawait page.goto(url, { waitUntil: 'domcontentloaded' });",
-      "output": "browser ... ready in 321 ms (headful)\n[cdp from this machine] Example Domain (https://example.com/) in 636 ms",
-      "run": "run.ts --cdp"
+      "run": "run.ts --cdp",
+      "output": "browser ... ready in 335 ms (headful)\n[cdp from this machine] Example Domain (https://example.com/) in 665 ms",
+      "replay": {
+        "command": "run.ts --cdp",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          682,
+          1347
+        ]
+      }
     },
     {
       "name": "headless",
       "code": "const browser = await kernel.browsers.create({\n  headless: opts.headless ?? false,\n  start_replay: opts.replay ?? false,\n  timeout_seconds: opts.timeoutSeconds ?? 300,\n  tags: { app: 'kernel-speedrun', block: opts.block },\n  ...opts.create,\n});",
-      "output": "browser ... ready in 365 ms (headless)\n[playwright next to the browser] Example Domain (https://example.com/) in 1035 ms",
-      "run": "run.ts --headless"
+      "run": "run.ts --headless",
+      "output": "browser ... ready in 361 ms (headless)\n[playwright next to the browser] Example Domain (https://example.com/) in 887 ms",
+      "replay": {
+        "command": "run.ts --headless",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          712,
+          1599
+        ]
+      }
     },
     {
       "name": "record a replay",
       "code": "const browser = await kernel.browsers.create({\n  headless: opts.headless ?? false,\n  start_replay: opts.replay ?? false,\n  timeout_seconds: opts.timeoutSeconds ?? 300,\n  tags: { app: 'kernel-speedrun', block: opts.block },\n  ...opts.create,\n});\n\nawait kernel.browsers.replays.stop(replayId, { id_or_name: browser.session_id });\nconst video = await kernel.browsers.replays.download(replayId, { id_or_name: browser.session_id });",
-      "output": "browser ... ready in 730 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 1121 ms\nreplay: replays/browsers-2026-12-20T00-20-13-135Z.mp4",
-      "run": "run.ts --replay"
+      "run": "run.ts --replay",
+      "output": "browser ... ready in 812 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 797 ms\nreplay: replays/browsers-2026-12-22T16-13-45-841Z.mp4",
+      "replay": {
+        "command": "run.ts --replay",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          1162,
+          1959,
+          3395
+        ]
+      }
     }
   ],
   "site-access": [
     {
       "name": "proxy and signed requests",
       "code": "// `auto` means Kernel's managed proxy, but only while challenge handling is on. Otherwise it means no proxy.\nwithBrowser(kernel, { block: 'site-access', create: { challenge_handling: { enabled: true }, proxy: { mode: 'auto' } } },\n\nwithBrowser(kernel, { block: 'site-access', create: { extensions: [{ name: EXTENSION }] } },",
-      "output": "where the site sees the browser connecting from\n  no proxy:         152.236.x.x, owned by LATITUDE-SH - Latitude.sh, US\n  Kernel's proxy:   204.242.x.x, owned by RCN-AS - RCN, US\n\nwhat Cloudflare's test page says about the request\n  ordinary browser: Your browser does not support HTTP Message Signatures\n  signed requests:  You successfully authenticated as owning the test public key",
-      "run": "run.ts <site>"
+      "run": "run.ts <site>",
+      "output": "browser ... ready in 368 ms (headful)\nbrowser ... ready in 402 ms (headful)\nbrowser ... ready in 1963 ms (headful)\n\nwhere the site sees the browser connecting from\n  no proxy:         216.246.x.x, owned by SERVERCENTRAL - DEFT.COM, US\n  Kernel's proxy:   89.185.x.x, owned by ASN-CXA-ALL-CCI-22773-RDC - Cox Communications, LLC, US\n\nwhat Cloudflare's test page says about the request\n  ordinary browser: Your browser does not support HTTP Message Signatures\n  signed requests:  You successfully authenticated as owning the test public key",
+      "replay": {
+        "command": "run.ts <site>",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          588,
+          622,
+          2184,
+          3062,
+          3062,
+          3062,
+          3062,
+          3062,
+          3062,
+          3062,
+          3062
+        ]
+      }
     },
     {
       "name": "solve a CAPTCHA",
@@ -44,26 +99,91 @@ const SNIPPETS = {
     {
       "name": "run.ts",
       "code": "create: allowedHosts && { network: { allowed_hosts: allowedHosts } },\n\nresults['page sends data out'] = await run(`\n  const response = page.waitForResponse((r) => r.url().startsWith('https://example.com/'), { timeout: 10000 });\n  await page.evaluate((url) => fetch(url, { mode: 'no-cors' }).catch(() => {}), ${JSON.stringify(ELSEWHERE)});\n  return describe(await response);\n`);\n\nresults['script sends data out'] = await run(`return describe(await fetch(${JSON.stringify(ELSEWHERE)}));`);",
-      "output": "                       no allowlist  portal only\nopen the portal        reached       reached\npage sends data out    reached       refused (403)\nbrowser opens a link   reached       refused (403)\nscript sends data out  reached       reached"
+      "output": "browser ... ready in 427 ms (headless)\nbrowser ... ready in 533 ms (headless)\n┌───────────────────────┬──────────────┬─────────────────┐\n│ (index)               │ no allowlist │ portal only     │\n├───────────────────────┼──────────────┼─────────────────┤\n│ open the portal       │ 'reached'    │ 'reached'       │\n│ page sends data out   │ 'reached'    │ 'refused (403)' │\n│ browser opens a link  │ 'reached'    │ 'refused (403)' │\n│ script sends data out │ 'reached'    │ 'reached'       │\n└───────────────────────┴──────────────┴─────────────────┘",
+      "replay": {
+        "command": "run.ts <site>",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          632,
+          2936,
+          4498,
+          4498,
+          4498,
+          4498,
+          4498,
+          4498,
+          4498,
+          4498
+        ]
+      }
     }
   ],
   "logins": [
     {
       "name": "first run",
       "code": "const result = await kernel.vaults.items.performOperation(ITEM, {\n  id_or_name: vaultId,\n  type: 'fill',\n  browser_id: browserId,\n  page_url: loginUrl, // must match the open page exactly\n  fields: [\n    { field: 'email', selector: '#email' },\n    { field: 'password', selector: '#password' },\n  ],\n}, { maxRetries: 0 }); // it types into a live form, so never retry blindly",
-      "output": "not signed in, filling the login from the vault\nfill: completed\nsigned in"
+      "output": "browser ... ready in 1137 ms (headful)\nnot signed in, filling the login from the vault\nfill: completed\nsigned in",
+      "replay": {
+        "command": "run.ts <site>",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          3363,
+          4224,
+          15033,
+          15417
+        ]
+      }
     },
     {
       "name": "second run",
       "code": "// save_changes writes cookies back to the profile when the browser is deleted.\ncreate: { vaults: [{ id: vault.id }], profile: { name: NAME, save_changes: true } },\n\nlet landed = await open(browser.session_id, claimsUrl);",
-      "output": "already signed in, from the saved profile"
+      "output": "browser ... ready in 1656 ms (headful)\nalready signed in, from the saved profile",
+      "replay": {
+        "command": "run.ts <site>",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          3662,
+          4639
+        ]
+      }
     }
   ],
   "computer-controls": [
     {
       "name": "run.ts",
       "code": "const runner = claude.beta.messages.toolRunner({\n  model: MODEL,\n  max_tokens: 8000,\n  max_iterations: MAX_TURNS,\n  cache_control: { type: 'ephemeral' }, // each turn resends the whole conversation, so cache it\n  tools: [computer],\n  messages: [{ role: 'user', content: TASK }],\n});\n\nconfirm: async ({ member, input }) => {\n  const typing = member === 'type' || member === 'key';\n  const allowed = !typing || (await repl('repl.write(String(await onPortal()))')) === 'true';\n  console.log(`  ${allowed ? '' : 'refused: '}${member} ${JSON.stringify(input)}`);\n  return allowed;\n},",
-      "output": "  screenshot {}\n  left_click {\"coordinate\":[640,241]}\n  type {\"text\":\"billing@clinic.example\"}\n  left_click {\"coordinate\":[640,326]}\n  type {\"text\":\"{{password}}\"}\n  left_click {\"coordinate\":[640,391]}\n  wait {\"duration\":2}\n  screenshot {}\n\nBoth steps worked. Sign-in succeeded: the page now shows the Claims table under \"Signed in as billing@clinic.example\". The table has five claims, and three of them haven't been paid:\n\nMCK-10432 — In review — Received 2026-11-10\nMCK-10440 — Denied — Missing referral number\nMCK-10452 — Pending information — Records requested 2026-11-30\n\nThe other two, MCK-10431 and MCK-10447, are marked Paid. The banner says this is a mock portal and the payer and claims are made up.\n\n3 turns, 10298 tokens in, 5047 from cache, 440 out\nchecked: all 3 unpaid claims are in the answer"
+      "output": "browser ... ready in 1867 ms (headful)\n  screenshot {}\n  left_click {\"coordinate\":[640,241]}\n  type {\"text\":\"billing@clinic.example\"}\n  left_click {\"coordinate\":[640,326]}\n  type {\"text\":\"{{password}}\"}\n  left_click {\"coordinate\":[640,391]}\n  wait {\"duration\":2}\n  screenshot {}\n\nSign-in worked: the page now shows the Claims table, \"Signed in as billing@clinic.example\". Three of the five claims haven't been paid:\n\nMCK-10432 — In review — Received 2026-11-10\nMCK-10440 — Denied — Missing referral number\nMCK-10452 — Pending information — Records requested 2026-11-30\n\nThe other two, MCK-10431 and MCK-10447, are marked Paid.\n\n3 turns, 10298 tokens in, 5047 from cache, 405 out\nchecked: all 3 unpaid claims are in the answer\nreplay: replays/computer-controls-2026-12-22T16-16-18-148Z.mp4",
+      "replay": {
+        "command": "run.ts <site>",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          2206,
+          4911,
+          7572,
+          10310,
+          11330,
+          13157,
+          13895,
+          15607,
+          17609,
+          20381,
+          20381,
+          20381,
+          20381,
+          20381,
+          20381,
+          20381,
+          20381,
+          20381,
+          20382,
+          20442,
+          21912
+        ]
+      }
     }
   ],
   "live-view": [
@@ -76,14 +196,47 @@ const SNIPPETS = {
     {
       "name": "a failed run",
       "code": "telemetry: { browser: { page: { enabled: true }, system: { enabled: true } } },\n\nfor await (const { event } of kernel.browsers.telemetry.events(sessionId, { since: since.toISOString(), limit: 100 })) {",
-      "output": "old password: failed\n  what the script knew: locator.waitFor: Timeout 8000ms exceeded.\n  what telemetry shows:\n    /mock-portal\n    /mock-portal?error=1",
-      "run": "run.ts <site>"
+      "run": "run.ts <site>",
+      "output": "browser ... ready in 278 ms (headful)\nbrowser ... ready in 426 ms (headful)\n\ncurrent password: succeeded\n  what the script knew: read 5 claims\n  what telemetry shows:\n    /mock-portal\n    /mock-portal/claims\n  report saved to task ...\n\nold password: failed\n  what the script knew: locator.waitFor: Timeout 8000ms exceeded.\n  what telemetry shows:\n    /mock-portal\n    /mock-portal?error=1\n  report saved to task ...",
+      "replay": {
+        "command": "run.ts <site>",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          886,
+          1029,
+          11898,
+          11898,
+          11898,
+          11898,
+          11898,
+          11898,
+          11898,
+          11898,
+          11898,
+          11898,
+          11898,
+          11898,
+          11898,
+          11898
+        ]
+      }
     },
     {
       "name": "results over 30 days",
       "code": "const { groups } = await kernel.reports.query({\n  type: 'task.result',\n  task_filter: { metadata: LABEL },\n  group_by: ['data.result'],\n  aggregate: { operation: 'count_distinct', field: 'task_id' },\n  occurred_after: new Date(now - 30 * DAY).toISOString(),\n  occurred_before: new Date(now).toISOString(),\n});",
+      "run": "run.ts --history",
       "output": "runs in the last 30 days, by result (new reports take about 75 minutes to show up)\n  failed: 1\n  succeeded: 1",
-      "run": "run.ts --history"
+      "replay": {
+        "command": "run.ts --history",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          594,
+          595,
+          595
+        ]
+      }
     }
   ],
   "browser-pools": [
@@ -107,21 +260,84 @@ const SNIPPETS = {
     {
       "name": "run.ts",
       "code": "const appPolicy = {\n  statements: ['browsers:create', 'browsers:use', 'browsers:delete', 'invocations:write']\n    .map((action) => ({ action, resource: `projects/${project}/*` })),\n};\n\nconst { id } = await kernel.invocations.create({\n  app_name: APP,\n  action_name: 'download-claims',\n  version: VERSION,\n  async: true, // runs up to 15 minutes; without this the limit is 100 seconds\n  payload: JSON.stringify({ site }),\n});",
-      "output": "app deployed in 18 s\nthe app downloaded /home/kernel/Downloads/claims.csv\n\nclaim,service_date,billed,status,note\nMCK-10431,2026-11-03,240.00,Paid,Paid 2026-11-24\n...\n\nbilled, by status:\nIn review: $1180.50\nDenied: $95.00\nPending information: $675.25\nPaid: $650.00\n\ndeployment deleted"
+      "output": "app deployed in 18 s\nthe app downloaded /home/kernel/Downloads/claims.csv\n\nclaim,service_date,billed,status,note\nMCK-10431,2026-11-03,240.00,Paid,Paid 2026-11-24\nMCK-10432,2026-11-04,1180.50,In review,Received 2026-11-10\nMCK-10440,2026-11-09,95.00,Denied,Missing referral number\nMCK-10447,2026-11-12,410.00,Paid,Paid 2026-12-01\nMCK-10452,2026-11-18,675.25,Pending information,Records requested 2026-11-30\n\nbilled, by status:\nIn review: $1180.50\nDenied: $95.00\nPending information: $675.25\nPaid: $650.00\n\ndeployment deleted",
+      "replay": {
+        "command": "run.ts <site>",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          18453,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          23446,
+          25271
+        ]
+      }
     }
   ],
   "webmcp": [
     {
       "name": "run.ts",
       "code": "const { tools } = await kernel.browsers.webmcp.listTools(browser);\nreturn tools.filter((t) => t.source.page_url === page && !t.source.frame);\n\nconst result = await kernel.browsers.webmcp.invokeTool(browser, { tool_ref: tool.tool_ref, input, timeout_sec: 10 }, { maxRetries: 0 });",
-      "output": "the shop offers\n  add_to_cart: Add one product to the cart by id. Returns the new total in cents, with shipping.\n  search_products: Search the shop by name. Returns matching products with their id and price in cents.\n\nsearch_products \"notebook\"\n  Dot grid notebook, $14.50\n  Lined notebook, $12.00\n\nadd_to_cart \"Dot grid notebook\"\n  the tool says the total is $19.50\n  the page says the total is $19.50\n\nexample.com offers 0 tools"
+      "output": "browser ... ready in 355 ms (headful)\n\nthe shop offers\n  add_to_cart: Add one product to the cart by id. Returns the new total in cents, with shipping.\n  search_products: Search the shop by name. Returns matching products with their id and price in cents.\n\nsearch_products \"notebook\"\n  Dot grid notebook, $14.50\n  Lined notebook, $12.00\n\nadd_to_cart \"Dot grid notebook\"\n  the tool says the total is $19.50\n  the page says the total is $19.50\n\nexample.com offers 0 tools",
+      "replay": {
+        "command": "run.ts <site>",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          556,
+          1648,
+          1648,
+          2239,
+          2239,
+          2763,
+          2763,
+          2763,
+          2763,
+          3319,
+          3319,
+          3319,
+          3410,
+          4003,
+          4003
+        ]
+      }
     }
   ],
   "mcp-server": [
     {
       "name": "run.ts",
       "code": "const ALLOWED = ['manage_browsers', 'execute_playwright_code'];\n\nconst { tools } = await mcp.listTools();\nconst allowed = tools.filter((tool) => ALLOWED.includes(tool.name));\n\nconst runner = new Anthropic().beta.messages.toolRunner({\n  model: MODEL,\n  max_tokens: 8000,\n  max_iterations: MAX_TURNS,\n  cache_control: { type: 'ephemeral' }, // the tool descriptions are long and resent each turn, so cache them\n  tools: mcpTools(allowed, { callTool }),\n  messages: [{ role: 'user', content: TASK }],\n});",
-      "output": "Kernel's MCP server offers 37 tools. Claude gets 2: manage_browsers, execute_playwright_code\n\n  manage_browsers create\n  execute_playwright_code if (!page.url().includes('travel_2')) await page.goto('https://books.tosc...\n  manage_browsers delete\n\nThe Road to Little Dribbling: Adventures of an American in Britain (Notes From a Small Island #2) — £23.21\n\nchecked: that is the cheapest one"
+      "output": "Kernel's MCP server offers 37 tools. Claude gets 2: manage_browsers, execute_playwright_code\n\n  manage_browsers create\n  execute_playwright_code if (!page.url().includes('travel_2')) await page.goto('https://books.toscrape.com/catalogue/category/books/tra\n  manage_browsers delete\n\nThe Road to Little Dribbling: Adventures of an American in Britain (Notes From a Small Island #2) — £23.21\n\n15976 tokens in, 43094 from cache, 677 out\nchecked: that is the cheapest one",
+      "replay": {
+        "command": "run.ts",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          1530,
+          1530,
+          3206,
+          6346,
+          8725,
+          9527,
+          9527,
+          9527,
+          9528,
+          9939
+        ]
+      }
     }
   ],
   "api-keys": [
@@ -141,8 +357,20 @@ const SNIPPETS = {
     {
       "name": "check the total and stop",
       "code": "const { products } = await callTool(browser, 'search_products', { query: WANT }) as { products: { id: string; name: string; cents: number }[] };\n\n// Check the total on the page itself, not what the tool said, before there is a card to spend.\nconst cents = Number(await run(browser, `return page.locator('#total').getAttribute('data-cents')`));\nif (!(cents > 0 && cents <= MAX_CENTS)) throw new Error(`The total is ${dollars(cents)}. The limit is ${dollars(MAX_CENTS)}.`);\nconsole.log(`total with shipping: ${dollars(cents)}, under the ${dollars(MAX_CENTS)} limit`);\nif (args.includes('--stop-before-paying')) return console.log('stopping before paying');",
-      "output": "found 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nstopping before paying\nvault deleted",
-      "run": "run.ts <site> --stop-before-paying"
+      "run": "run.ts <site> --stop-before-paying",
+      "output": "browser ... ready in 236 ms (headful)\nfound 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nstopping before paying\nvault deleted",
+      "replay": {
+        "command": "run.ts <site> --stop-before-paying",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          831,
+          2348,
+          2959,
+          2959,
+          3254
+        ]
+      }
     }
   ]
 };

@@ -2,3 +2,5 @@
 .vercel
 dev.mjs
 make-snippets.mjs
+capture.mjs
+runs

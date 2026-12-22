@@ -1,0 +1,23 @@
+{
+  "command": "run.ts <site>",
+  "date": "2026-12-22",
+  "ms": 16355,
+  "lines": [
+    [886,"browser ... ready in 278 ms (headful)"],
+    [1029,"browser ... ready in 426 ms (headful)"],
+    [11898,""],
+    [11898,"current password: succeeded"],
+    [11898,"  what the script knew: read 5 claims"],
+    [11898,"  what telemetry shows:"],
+    [11898,"    /mock-portal"],
+    [11898,"    /mock-portal/claims"],
+    [11898,"  report saved to task ..."],
+    [11898,""],
+    [11898,"old password: failed"],
+    [11898,"  what the script knew: locator.waitFor: Timeout 8000ms exceeded."],
+    [11898,"  what telemetry shows:"],
+    [11898,"    /mock-portal"],
+    [11898,"    /mock-portal?error=1"],
+    [11898,"  report saved to task ..."]
+  ]
+}

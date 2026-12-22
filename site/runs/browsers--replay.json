@@ -1,0 +1,10 @@
+{
+  "command": "run.ts --replay",
+  "date": "2026-12-22",
+  "ms": 3495,
+  "lines": [
+    [1162,"browser ... ready in 812 ms (headful)"],
+    [1959,"[playwright next to the browser] Example Domain (https://example.com/) in 797 ms"],
+    [3395,"replay: replays/browsers-2026-12-22T16-13-45-841Z.mp4"]
+  ]
+}

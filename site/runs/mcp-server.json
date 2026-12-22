@@ -1,0 +1,17 @@
+{
+  "command": "run.ts",
+  "date": "2026-12-22",
+  "ms": 10148,
+  "lines": [
+    [1530,"Kernel's MCP server offers 37 tools. Claude gets 2: manage_browsers, execute_playwright_code"],
+    [1530,""],
+    [3206,"  manage_browsers create"],
+    [6346,"  execute_playwright_code if (!page.url().includes('travel_2')) await page.goto('https://books.toscrape.com/catalogue/category/books/tra"],
+    [8725,"  manage_browsers delete"],
+    [9527,""],
+    [9527,"The Road to Little Dribbling: Adventures of an American in Britain (Notes From a Small Island #2) — £23.21"],
+    [9527,""],
+    [9528,"15976 tokens in, 43094 from cache, 677 out"],
+    [9939,"checked: that is the cheapest one"]
+  ]
+}

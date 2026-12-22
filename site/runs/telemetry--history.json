@@ -1,0 +1,10 @@
+{
+  "command": "run.ts --history",
+  "date": "2026-12-22",
+  "ms": 615,
+  "lines": [
+    [594,"runs in the last 30 days, by result (new reports take about 75 minutes to show up)"],
+    [595,"  failed: 1"],
+    [595,"  succeeded: 1"]
+  ]
+}

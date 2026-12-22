@@ -1,0 +1,9 @@
+{
+  "command": "run.ts --cdp",
+  "date": "2026-12-22",
+  "ms": 1533,
+  "lines": [
+    [682,"browser ... ready in 335 ms (headful)"],
+    [1347,"[cdp from this machine] Example Domain (https://example.com/) in 665 ms"]
+  ]
+}

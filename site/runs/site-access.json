@@ -1,0 +1,18 @@
+{
+  "command": "run.ts <site>",
+  "date": "2026-12-22",
+  "ms": 3087,
+  "lines": [
+    [588,"browser ... ready in 368 ms (headful)"],
+    [622,"browser ... ready in 402 ms (headful)"],
+    [2184,"browser ... ready in 1963 ms (headful)"],
+    [3062,""],
+    [3062,"where the site sees the browser connecting from"],
+    [3062,"  no proxy:         216.246.x.x, owned by SERVERCENTRAL - DEFT.COM, US"],
+    [3062,"  Kernel's proxy:   89.185.x.x, owned by ASN-CXA-ALL-CCI-22773-RDC - Cox Communications, LLC, US"],
+    [3062,""],
+    [3062,"what Cloudflare's test page says about the request"],
+    [3062,"  ordinary browser: Your browser does not support HTTP Message Signatures"],
+    [3062,"  signed requests:  You successfully authenticated as owning the test public key"]
+  ]
+}
