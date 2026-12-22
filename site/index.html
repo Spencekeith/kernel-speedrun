@@ -84,7 +84,7 @@
 </header>
 <main>
   <div id="stage">
-    <svg id="map" viewBox="10 48 1060 806" aria-label="Map of the building blocks and use cases"></svg>
+    <svg id="map" viewBox="10 70 1060 895" aria-label="Map of the building blocks and use cases"></svg>
     <div class="legend">Use the arrow keys to move between them.</div>
     <div id="list"></div>
   </div>
@@ -98,9 +98,9 @@
 const REPO = 'https://github.com/Spencekeith/kernel-speedrun';
 const DOCS = 'https://www.kernel.sh/docs/';
 const WORLDS = {
-  claims: { name: 'Claim status checks', tag: 'for healthcare billing teams', cx: 310, cy: 165, w: 165, top: '#d7e2f3', l: '#a9bbd9', r: '#93a7c8' },
-  signups: { name: 'Signup triage', tag: 'for growth teams at software companies', cx: 770, cy: 165, w: 165, top: '#f4e5bd', l: '#d9c182', r: '#c7ad69' },
-  blocks: { name: 'Building blocks', tag: 'what Kernel can do, one short script each', cx: 540, cy: 540, w: 460, top: '#dcebe1', l: '#9cc4ad', r: '#84b097' },
+  claims: { name: 'Claim status checks', tag: 'for healthcare billing teams', cx: 270, cy: 765, w: 165, top: '#d7e2f3', l: '#a9bbd9', r: '#93a7c8' },
+  signups: { name: 'Signup triage', tag: 'for growth teams at software companies', cx: 810, cy: 765, w: 165, top: '#f4e5bd', l: '#d9c182', r: '#c7ad69' },
+  blocks: { name: 'Building blocks', tag: 'what Kernel can do, one short script each', cx: 540, cy: 320, w: 460, top: '#dcebe1', l: '#9cc4ad', r: '#84b097' },
 };
 // The sections Kernel's docs use, with a color for each.
 const SECTIONS = {
@@ -183,15 +183,18 @@ const CASES = [
     asks: [['Can it look up the person who signed up?', 'It researches companies only, by design.']] },
 ];
 // Map nodes. kind: block | case. (u, v) is the position on the island.
-// The blocks climb from the bottom corner in rows, the road turning back at the end of each one.
-// [height up the island (0 top to 2 bottom), left or right of the middle]
-const PLACES = [[1.75, 0], [1.5, -.22], [1.5, .22], [1.25, .35], [1.25, -.35], [1, -.6], [1, 0], [1, .6], [.75, .35], [.75, -.35], [.5, -.22], [.5, .22], [.25, 0]];
+// The blocks go clockwise round the island, one step apart, starting at the top corner.
+const RING = [[.16, .16], [.84, .16], [.84, .84], [.16, .84], [.16, .16]]; // top, right, bottom, left corners as (u, v)
+const SIDE = .68, STEP = .2;
+const onRing = i => { const k = Math.min(3, Math.floor(i * STEP / SIDE)), f = (i * STEP - k * SIDE) / SIDE, [a, b] = [RING[k], RING[k + 1]];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
 const NODES = [
-  ...BLOCKS.map((d, i) => { const [up, side] = PLACES[i]; return { ...d, kind: 'block', num: String(i + 1), world: 'blocks', label: d.label || d.title, u: (up + side) / 2, v: (up - side) / 2, built: !!d.code, uses: [] }; }),
+  ...BLOCKS.map((d, i) => { const uv = onRing(i); return { ...d, kind: 'block', num: String(i + 1), world: 'blocks', label: d.label || d.title, u: uv[0], v: uv[1], built: !!d.code, uses: [] }; }),
   ...CASES.map(c => ({ ...c, kind: 'case', num: '', label: c.title, u: .68, v: .68, built: !!c.code, uses: [...new Set(c.steps.flatMap(s => s[2]))] })),
 ];
 const START = 'browsers';
-const BRIDGES = CASES.map(c => [BLOCKS.at(-1).id, c.id]); // where the sprite jumps between islands
+// Where the sprite jumps between islands: from the block nearest each use case.
+const near = c => { const [x, y] = pt(WORLDS[c.world], .5, .5); return NODES.filter(l => l.kind === 'block').map(l => [Math.hypot(...pos(l).map((n, j) => n - [x, y][j])), l.id]).sort((a, b) => a[0] - b[0])[0][1]; };
 // Scenery: [world, u, v, sizeU, sizeV, height, lift, top, left, right, label]
 const DECOR = [
   ['claims',.16,.14,.4,.3,50,0,'#ffffff','#e9edf3','#d5dbe6','FAX?'], ['claims',.33,.19,.07,.2,3,50,'#d64545','#b93a3a','#b93a3a'], ['claims',.27,.255,.19,.07,3,50,'#d64545','#b93a3a','#b93a3a'],
@@ -232,10 +235,10 @@ for (const key in WORLDS) {
   if (isBlocks) el('text', { x: bx, y: by + T + 24, class: 'wname' }, g, W.name);
   el('text', { x: bx, y: by + T + (isBlocks ? 45 : 20), class: 'wtag' }, g, W.tag);
 }
-el('text', { x: 540, y: 76, class: 'wname' }, svg, 'Use cases');
-el('text', { x: 540, y: 97, class: 'wtag' }, svg, 'each one built from the blocks below');
+el('text', { x: 540, y: 930, class: 'wname' }, svg, 'Use cases');
+el('text', { x: 540, y: 951, class: 'wtag' }, svg, 'each one built from the blocks above');
 // The color key, in the empty corner.
-Object.values(SECTIONS).forEach((k, i) => { const y = 694 + i * 28;
+Object.values(SECTIONS).forEach((k, i) => { const y = 98 + i * 28;
   el('rect', { x: 22, y: y - 13, width: 34, height: 18, rx: 9, fill: k.fill, stroke: k.line, 'stroke-width': 1.6 });
   const t = el('text', { x: 66, y: y + 1, class: 'key' }, svg, k.name); el('tspan', { dx: 8 }, t, k.tag); });
 
@@ -276,6 +279,7 @@ function tipOff() { tip.setAttribute('visibility', 'hidden'); }
 // Walking: the sprite follows the roads and jumps the gaps between islands.
 const graph = {}, link = (a, b, jump) => { (graph[a] ||= []).push({ to: b, jump }); (graph[b] ||= []).push({ to: a, jump }); };
 for (const key in WORLDS) { const core = NODES.filter(l => l.world === key); core.slice(1).forEach((l, i) => link(core[i].id, l.id)); }
+const BRIDGES = CASES.map(c => [near(c), c.id]);
 BRIDGES.forEach(([a, b]) => link(a, b, true));
 function route(from, to) { // breadth-first over the roads
   const prev = { [from]: null }, queue = [from];
