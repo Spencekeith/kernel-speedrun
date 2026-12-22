@@ -1,4 +1,4 @@
-// Made by make-snippets.mjs from the building blocks. Don't edit it here.
+// Made by make-snippets.mjs from the building blocks and use cases. Don't edit it here.
 const SNIPPETS = {
   "browsers": [
     {
@@ -145,4 +145,7 @@ const SNIPPETS = {
       "run": "run.ts <site> --stop-before-paying"
     }
   ]
+};
+const RESULTS = {
+  "claim-status": "payer         claim      status               how\nMock payer A  MCK-10431  Paid                 script\nMock payer A  MCK-10432  In review            script\nMock payer A  MCK-10440  Denied               script\nMock payer A  MCK-10447  Paid                 script\nMock payer A  MCK-10452  Pending information  script\nMock payer B  MCB-20118  Paid                 new layout, matched by Claude\nMock payer B  MCB-20125  Denied               new layout, matched by Claude\nMock payer B  MCB-20131  In review            new layout, matched by Claude\nMock payer B  MCB-20139  Paid                 new layout, matched by Claude\nMock payer B  MCB-20144  not checked          the portal says \"Closed\", which isn't a status we know\nMock payer C  MCC-30207  not checked          the portal wants a code from someone's phone. Sign in by hand to check these\nMock payer C  MCC-30219  not checked          the portal wants a code from someone's phone. Sign in by hand to check these\nMock payer C  MCC-30222  not checked          the portal wants a code from someone's phone. Sign in by hand to check these\n\n9 of 13 claims checked in 16 s."
 };

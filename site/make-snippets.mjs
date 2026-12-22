@@ -1,5 +1,5 @@
-// Copies the code and output shown on the map out of the building blocks, into snippets.js.
-//   node site/make-snippets.mjs           after changing a block's run.ts or README
+// Copies the code and output shown on the map out of the building blocks and use cases, into snippets.js.
+//   node site/make-snippets.mjs           after changing a block's run.ts or a README
 //   node site/make-snippets.mjs --check   fails if snippets.js is out of date
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -59,6 +59,9 @@ const PICKS = {
   ],
 };
 
+// What a use case printed: some text from the sample output in its README.
+const RESULTS = { 'claim-status': 'claims checked in' };
+
 // The lines from the one starting with `first` to the next one at the same indent starting with `last`.
 function cut(lines, first, last, where) {
   const from = lines.findIndex((l) => l.trim().startsWith(first));
@@ -68,13 +71,16 @@ function cut(lines, first, last, where) {
   return lines.slice(from, to + 1).map((l) => l.slice(indent)).join('\n');
 }
 
+// The sample output in a README: its code fences with no language.
+const samples = (readme) => [...readme.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)].filter((m) => !m[1]).map((m) => m[2]);
+
 const lib = (await readFile(new URL('../lib/kernel.ts', import.meta.url), 'utf8')).split('\n');
 const blocks = new URL('../building-blocks/', import.meta.url);
 const snippets = {};
 for (const [id, tabs] of Object.entries(PICKS)) {
   const source = (await readFile(new URL(`${id}/run.ts`, blocks), 'utf8')).split('\n');
   const readme = await readFile(new URL(`${id}/README.md`, blocks), 'utf8');
-  const fences = [...readme.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)].filter((m) => !m[1]).map((m) => m[2]);
+  const fences = samples(readme);
   snippets[id] = tabs.map(([name, pieces, sample, run]) => {
     const code = pieces.map(([first, last, from]) => cut(from === 'lib' ? lib : source, first, last, id)).join('\n\n');
     if (!sample) return { name, code };
@@ -86,8 +92,15 @@ for (const [id, tabs] of Object.entries(PICKS)) {
   });
 }
 
+const results = {};
+for (const [id, text] of Object.entries(RESULTS)) {
+  const readme = await readFile(new URL(`../use-cases/${id}/README.md`, import.meta.url), 'utf8');
+  results[id] = samples(readme).find((f) => f.includes(text));
+  if (!results[id]) throw new Error(`${id}: no sample output in the README contains "${text}"`);
+}
+
 const file = new URL('snippets.js', import.meta.url);
-const text = `// Made by make-snippets.mjs from the building blocks. Don't edit it here.\nconst SNIPPETS = ${JSON.stringify(snippets, null, 2)};\n`;
+const text = `// Made by make-snippets.mjs from the building blocks and use cases. Don't edit it here.\nconst SNIPPETS = ${JSON.stringify(snippets, null, 2)};\nconst RESULTS = ${JSON.stringify(results, null, 2)};\n`;
 if (process.argv.includes('--check')) {
   if ((await readFile(file, 'utf8')) !== text) throw new Error('snippets.js is out of date. Run: node site/make-snippets.mjs');
 } else await writeFile(file, text);
