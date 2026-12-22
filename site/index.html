@@ -342,7 +342,7 @@ function select(id, quiet) {
   current = id; mark(id, true); walkTo(id);
   const i = NODES.indexOf(l), where = usedIn(id).map(c => c.id), tabs = SNIPPETS[id] || [];
   card.innerHTML = `
-    <div class="crumb"><span>${l.kind === 'block' ? `${dot(l.in)}${esc(SECTIONS[l.in].name)}` : 'Use case'} <span class="chip">${l.built ? 'built' : 'planned'}</span></span><button id="x">about</button></div>
+    <div class="crumb"><span>${l.kind === 'block' ? `${dot(l.in)}${esc(SECTIONS[l.in].name)}` : 'Use case'}</span><button id="x">about</button></div>
     <h2>${esc(l.title)}</h2>
     <p>${esc(l.line)}</p>
     ${l.video ? `<video class="video" src="${esc(l.video[0])}" controls muted loop playsinline ${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : 'autoplay'} preload="metadata" aria-label="${esc(l.video[1])}"></video><p class="small cap">${esc(l.video[1])}</p>` : ''}
