@@ -33,11 +33,14 @@
   .wname { font:700 19px system-ui, sans-serif; text-anchor:middle; }
   .wtag { font:15px system-ui, sans-serif; text-anchor:middle; fill:var(--mute); paint-order:stroke; stroke:var(--bg); stroke-width:5px; }
   .deco { font:700 11px ui-monospace, Menlo, monospace; text-anchor:middle; fill:var(--ink); pointer-events:none; }
-  #tip rect { fill:var(--ink); } #tip text { font:600 12px system-ui, sans-serif; fill:#fff; text-anchor:middle; }
+  .node text .n { font-size:12.5px; font-weight:700; fill:var(--edge, var(--mute)); }
+  .node.sel text .n { fill:#fff; opacity:.75; } #map.picked .node:not(.sel):not(.kin) text .n { fill:var(--mute); }
+  .read { font:14.5px/1.35 system-ui, -apple-system, sans-serif; color:var(--ink); text-align:center; height:100%; display:flex; flex-direction:column; justify-content:center; }
+  .read small { font-size:13px; color:var(--mute); } .read b { font-size:17px; margin:1px 0 3px; } .read .dot { width:16px; height:10px; margin-right:6px; }
   #sprite .foot { stroke:var(--ink); stroke-width:2; stroke-linecap:round; }
   #sprite.walk .f1 { animation:step .2s infinite alternate; } #sprite.walk .f2 { animation:step .2s infinite alternate-reverse; }
   @keyframes step { from { transform:translateY(0); } to { transform:translateY(-3px); } }
-  #panel { width:520px; flex:none; padding:6px 12px 12px 16px; }
+  #panel { width:clamp(520px, 44vw, 700px); flex:none; padding:6px 12px 12px 16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
   .crumb { display:flex; justify-content:space-between; align-items:center; color:var(--mute); font-size:13px; }
   .card button { border:1px solid var(--line); background:none; border-radius:6px; padding:4px 10px; font:inherit; cursor:pointer; color:var(--ink); }
@@ -56,6 +59,9 @@
   pre { margin:12px 0 0; padding:12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.55 ui-monospace, Menlo, monospace; background:#23211e; color:#f1ede4; }
   pre .c { color:#a39d91; } pre .s { color:#f2b48a; }
   pre.out { background:#efece4; color:var(--ink); }
+  .lab { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:16px 0 0; font-size:13px; font-weight:600; }
+  .lab small { font-weight:400; color:var(--mute); margin-left:6px; font-size:13px; } .lab code { font:400 12px ui-monospace, Menlo, monospace; color:var(--mute); }
+  .lab + pre, .lab + .video { margin-top:6px; }
   .small { color:var(--mute); font-size:13px; margin:12px 0 0; }
   #list { display:none; padding:4px 14px; }
   #list h2 { margin:26px 0 -10px; font-size:18px; } #list h2:first-child { margin-top:8px; }
@@ -84,7 +90,7 @@
 </header>
 <main>
   <div id="stage">
-    <svg id="map" viewBox="10 70 1060 895" aria-label="Map of the building blocks and use cases"></svg>
+    <svg id="map" viewBox="68 70 944 895" aria-label="Map of the building blocks and use cases"></svg>
     <div class="legend">Use the arrow keys to move between them.</div>
     <div id="list"></div>
   </div>
@@ -184,8 +190,8 @@ const CASES = [
 ];
 // Map nodes. kind: block | case. (u, v) is the position on the island.
 // The blocks go clockwise round the island, one step apart, starting at the top corner.
-const RING = [[.16, .16], [.84, .16], [.84, .84], [.16, .84], [.16, .16]]; // top, right, bottom, left corners as (u, v)
-const SIDE = .68, STEP = .2;
+const RING = [[.12, .12], [.88, .12], [.88, .88], [.12, .88], [.12, .12]]; // top, right, bottom, left corners as (u, v)
+const SIDE = .76, STEP = .225;
 const onRing = i => { const k = Math.min(3, Math.floor(i * STEP / SIDE)), f = (i * STEP - k * SIDE) / SIDE, [a, b] = [RING[k], RING[k + 1]];
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
 const NODES = [
@@ -237,10 +243,17 @@ for (const key in WORLDS) {
 }
 el('text', { x: 540, y: 930, class: 'wname' }, svg, 'Use cases');
 el('text', { x: 540, y: 951, class: 'wtag' }, svg, 'each one built from the blocks above');
-// The color key, in the empty corner.
-Object.values(SECTIONS).forEach((k, i) => { const y = 98 + i * 28;
-  el('rect', { x: 22, y: y - 13, width: 34, height: 18, rx: 9, fill: k.fill, stroke: k.line, 'stroke-width': 1.6 });
-  const t = el('text', { x: 66, y: y + 1, class: 'key' }, svg, k.name); el('tspan', { dx: 8 }, t, k.tag); });
+// The middle of the ring: the sections and their colors, or the block being pointed at.
+const key = el('g');
+Object.values(SECTIONS).forEach((k, i) => { const y = 270 + i * 25;
+  el('rect', { x: 412, y: y - 13, width: 34, height: 18, rx: 9, fill: k.fill, stroke: k.line, 'stroke-width': 1.6 }, key);
+  const t = el('text', { x: 456, y: y + 1, class: 'key' }, key, k.name); el('tspan', { dx: 8 }, t, k.tag); });
+const read = el('foreignObject', { x: 405, y: 250, width: 270, height: 140, 'pointer-events': 'none', visibility: 'hidden' }), readBox = read.appendChild(document.createElement('div'));
+readBox.className = 'read';
+function readAt(l) { if (l.kind !== 'block') return;
+  readBox.innerHTML = `<small>${dot(l.in)}${esc(SECTIONS[l.in].name)}</small><b>${esc(l.title)}</b><span>${esc(l.line)}</span>`;
+  key.setAttribute('visibility', 'hidden'); read.setAttribute('visibility', 'visible'); }
+function readOff() { read.setAttribute('visibility', 'hidden'); key.setAttribute('visibility', 'visible'); }
 
 const nodes = {};
 NODES.forEach(l => {
@@ -248,13 +261,15 @@ NODES.forEach(l => {
   const g = el('g', { class: `node ${l.kind}${l.built ? '' : ' planned'}`, tabindex: 0, role: 'button', 'aria-label': `${l.title}${l.built ? '' : ' (planned)'}` });
   const box = el('rect', { y: y - 14.5, height: 29, rx: 14.5 }, g);
   if (l.in) g.setAttribute('style', `--fill:${SECTIONS[l.in].fill};--edge:${SECTIONS[l.in].line}`);
-  const t = el('text', { x, y: y + 5.6 }, g, l.label);
+  const t = el('text', { x, y: y + 5.6 }, g);
+  if (l.num) el('tspan', { class: 'n' }, t, l.num + '\u00a0'); // the order, as in the list
+  el('tspan', {}, t, l.label);
   l.half = Math.max(11, t.getComputedTextLength() / 2 + 12);
   box.setAttribute('x', x - l.half); box.setAttribute('width', l.half * 2);
   g.addEventListener('click', () => select(l.id));
   g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(l.id); } });
-  g.addEventListener('mouseenter', () => tipAt(l)); g.addEventListener('focus', () => tipAt(l));
-  g.addEventListener('mouseleave', tipOff); g.addEventListener('blur', tipOff);
+  g.addEventListener('mouseenter', () => readAt(l)); g.addEventListener('focus', () => readAt(l));
+  g.addEventListener('mouseleave', readOff); g.addEventListener('blur', readOff);
   nodes[l.id] = g;
 });
 // The sprite: a browser tab with feet.
@@ -268,13 +283,6 @@ el('path', { d: 'M-13,-20 h26', stroke: '#23211e', 'stroke-width': 1.2 }, body);
 el('circle', { cx: -4, cy: -14, r: 1.6, fill: '#23211e' }, body); el('circle', { cx: 4, cy: -14, r: 1.6, fill: '#23211e' }, body);
 el('path', { d: 'M-3,-10.5 q3,2.5 6,0', fill: 'none', stroke: '#23211e', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, body);
 
-// Hover label. Drawn last so it sits on top.
-const tip = el('g', { id: 'tip', 'pointer-events': 'none', visibility: 'hidden' }), tipBox = el('rect', { rx: 5, height: 22 }, tip), tipText = el('text', {}, tip);
-function tipAt(l) { if (l.label === l.title) return; const [x, y] = pos(l); tipText.textContent = l.title; const w = tipText.getComputedTextLength() + 16;
-  const cx = Math.max(15 + w / 2, Math.min(1065 - w / 2, x));
-  tipBox.setAttribute('x', cx - w / 2); tipBox.setAttribute('y', y - 58); tipBox.setAttribute('width', w);
-  tipText.setAttribute('x', cx); tipText.setAttribute('y', y - 43); tip.setAttribute('visibility', 'visible'); }
-function tipOff() { tip.setAttribute('visibility', 'hidden'); }
 
 // Walking: the sprite follows the roads and jumps the gaps between islands.
 const graph = {}, link = (a, b, jump) => { (graph[a] ||= []).push({ to: b, jump }); (graph[b] ||= []).push({ to: a, jump }); };
@@ -332,6 +340,7 @@ function intro() {
       <li><b>${BLOCKS.length} building blocks</b>${built('block')}: what Kernel can do, one short script each, in the sections Kernel's docs use</li>
       <li><b>${CASES.length} use cases</b>${built('case')}: complete examples for a specific kind of team, built from the blocks</li>
     </ul>
+    <p>Each building block shows its configuration, which is the code that sets the feature up, and its result, which is what one run printed.</p>
     <button class="go" data-go="${START}">Start with ${esc(byId[START].title.toLowerCase())} →</button>
     <p class="small">Built by Spencer Keith. <a href="${REPO}" target="_blank" rel="noopener">All the code is on GitHub ↗</a></p>`;
   wire();
@@ -349,8 +358,8 @@ function select(id, quiet) {
     <div class="crumb"><span>${l.kind === 'block' ? `${dot(l.in)}${esc(SECTIONS[l.in].name)}` : 'Use case'}</span><button id="x">about</button></div>
     <h2>${esc(l.title)}</h2>
     <p>${esc(l.line)}</p>
-    ${l.video ? `<video class="video" src="${esc(l.video[0])}" controls muted loop playsinline ${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : 'autoplay'} preload="metadata" aria-label="${esc(l.video[1])}"></video><p class="small cap">${esc(l.video[1])}</p>` : ''}
     ${tabs.length > 1 ? `<div class="tabs" role="group" aria-label="Ways to run it">${tabs.map(t => `<button>${esc(t.name)}</button>`).join('')}</div>` : ''}<div id="run"></div>
+    ${l.video ? `<video class="video" src="${esc(l.video[0])}" controls muted loop playsinline ${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : 'autoplay'} preload="metadata" aria-label="${esc(l.video[1])}"></video><p class="small cap">${esc(l.video[1])}</p>` : ''}
     ${l.steps ? `<ol>${l.steps.map(([title, what, uses]) => `<li><b>${esc(title)}.</b> ${esc(what)}${uses.length ? `<br>${links(uses)}` : ''}</li>`).join('')}</ol>` : ''}
     ${l.asks ? l.asks.map(([q, a]) => `<p><b>${esc(q)}</b> ${esc(a)}</p>`).join('') : ''}
     ${l.features ? `<p class="small">Kernel docs: ${l.features.map(k => { const [name, what, page] = FEATURES[k]; return `<a href="${DOCS + page}" title="${esc(what)}" target="_blank" rel="noopener">${esc(name)}</a>`; }).join(', ')}</p>` : ''}
@@ -359,7 +368,8 @@ function select(id, quiet) {
     <div class="nav"><button id="prev" ${i ? '' : 'disabled'}>← Back</button><button id="next" ${i < NODES.length - 1 ? '' : 'disabled'}>Next →</button></div>`;
   const buttons = card.querySelectorAll('.tabs button');
   const show = n => { const t = tabs[n]; buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === n));
-    card.querySelector('#run').innerHTML = `<pre tabindex="0" aria-label="Code">${paint(t.code)}</pre>${t.output ? `<pre class="out" aria-label="Output">${esc(t.output)}</pre>` : ''}`; };
+    card.querySelector('#run').innerHTML = `<p class="lab"><span>Configuration</span>${t.run ? `<code title="How to run this one, from its folder">$ ${esc(t.run)}</code>` : ''}</p><pre tabindex="0" aria-label="Code">${paint(t.code)}</pre>
+      ${t.output || l.video ? `<p class="lab"><span>Result${t.output ? '<small>what one run printed</small>' : ''}</span></p>` : ''}${t.output ? `<pre class="out" aria-label="Output">${esc(t.output)}</pre>` : ''}`; };
   buttons.forEach((b, n) => b.onclick = () => show(n)); if (tabs.length) show(0);
   card.querySelector('#x').onclick = intro;
   card.querySelector('#prev').onclick = () => step(-1); card.querySelector('#next').onclick = () => step(1);
