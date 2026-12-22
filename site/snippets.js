@@ -395,7 +395,20 @@ const SNIPPETS = {
     {
       "name": "run.ts",
       "code": "policy: {\n  // Anything not listed here is refused.\n  statements: ['browsers:create', 'browsers:use', 'browsers:delete'].map((action) => ({ action, resource: `projects/${project}/*` })),\n},\n\nconst lookup = await attempt(() => limited.apiKeys.retrieve(key.id));\n\nawait kernel.apiKeys.delete(key.id);\ndeleted = true;\nconsole.log('key deleted');\nconsole.log(`use it again: ${await attempt(() => limited.browsers.list())}`);",
-      "output": "open a page: Example Domain\nlook up an API key: refused (403)\nlist API keys: the limited key sees 0, your own key sees 3\nkey deleted\nuse it again: refused (401)"
+      "output": "browser ... ready in 290 ms (headless)\nopen a page: Example Domain\nlook up an API key: refused (403)\nlist API keys: the limited key sees 0, your own key sees 3\nkey deleted\nuse it again: refused (401)",
+      "replay": {
+        "command": "run.ts",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          948,
+          2080,
+          2257,
+          2404,
+          2519,
+          2574
+        ]
+      }
     }
   ],
   "payments": [
