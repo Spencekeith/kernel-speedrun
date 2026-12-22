@@ -91,8 +91,24 @@ const SNIPPETS = {
     {
       "name": "solve a CAPTCHA",
       "code": "create: {\n  challenge_handling: { enabled: true },\n  proxy: { mode: 'auto' },\n  telemetry: { browser: { captcha: { enabled: true } } }, // reports what the solver did\n},\n\n// Nothing here touches the CAPTCHA. Kernel's solver works on its own, so the script only waits for the answer.\nconst deadline = Date.now() + CAPTCHA_WAIT * 1000;\nlet solved = false;\nwhile (!solved && Date.now() < deadline) {\n  await new Promise((r) => setTimeout(r, 2000));\n  solved = Boolean(await run(id, `return page.locator('#g-recaptcha-response').inputValue()`));\n}\n\nconst reply = await run(id, `\n  await page.click('#recaptcha-demo-submit');\n  await page.waitForLoadState();\n  return page.innerText('body');\n`) as string;",
-      "output": "captcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.2 s\nthe site says: Verification Success... Hooray!",
-      "run": "run.ts --challenge"
+      "run": "run.ts --challenge",
+      "output": "browser ... ready in 582 ms (headful)\ncaptcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.2 s\ncaptcha_solve_result: success after 1.2 s\ncaptcha_solve_result: success after 1.2 s\nthe site says: Verification Success... Hooray!",
+      "replay": {
+        "command": "run.ts --challenge",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          794,
+          29270,
+          29270,
+          29270,
+          29270,
+          29270,
+          29270,
+          29270,
+          29459
+        ]
+      }
     }
   ],
   "egress-allowlists": [

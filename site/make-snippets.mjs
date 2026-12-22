@@ -18,7 +18,7 @@ const PICKS = {
   ],
   'site-access': [
     ['proxy and signed requests', [['// `auto` means', "withBrowser(kernel, { block: 'site-access', create: { challenge"], ["withBrowser(kernel, { block: 'site-access', create: { extensions", "withBrowser(kernel, { block: 'site-access', create: { extensions"]], { run: 'site-access' }, 'run.ts <site>'],
-    ['solve a CAPTCHA', [['create: {', '},'], ['// Nothing here touches', '}'], ['const reply = await', '`) as string;']], ['captcha_solve_result'], 'run.ts --challenge'],
+    ['solve a CAPTCHA', [['create: {', '},'], ['// Nothing here touches', '}'], ['const reply = await', '`) as string;']], { run: 'site-access--challenge' }, 'run.ts --challenge'],
   ],
   'egress-allowlists': [
     ['run.ts', [['create: allowedHosts', 'create: allowedHosts'], ["results['page sends data", '`);'], ["results['script sends", "results['script sends"]], { run: 'egress-allowlists' }],
