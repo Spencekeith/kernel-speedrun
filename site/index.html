@@ -329,18 +329,11 @@ let current = null;
 const kin = id => [...byId[id].uses, ...usedIn(id).map(c => c.id)]; // the blocks a use case is made from, or the use cases a block is in
 const mark = (id, on) => { svg.classList.toggle('picked', on && byId[id].kind === 'case'); kin(id).forEach(k => nodes[k].classList.toggle('kin', on)); nodes[id].classList.toggle('sel', on); list.querySelector(`tr[data-id="${id}"]`)?.classList.toggle('sel', on); };
 const wire = () => card.querySelectorAll('[data-go]').forEach(b => b.onclick = () => select(b.dataset.go));
-const built = kind => { const all = NODES.filter(l => l.kind === kind), n = all.filter(l => l.built).length; return n === all.length ? '' : ` (${n} built so far)`; };
 function intro() {
   if (current) mark(current, false); current = null;
   card.innerHTML = `
-    <div class="crumb"><span>Start here</span></div>
-    <h2>What this is</h2>
-    <p>Kernel runs browsers in the cloud for AI agents. These are demos of what you can do with it. There are two kinds:</p>
-    <ul>
-      <li><b>${BLOCKS.length} building blocks</b>${built('block')}: what Kernel can do, one short script each, in the sections Kernel's docs use</li>
-      <li><b>${CASES.length} use cases</b>${built('case')}: complete examples for a specific kind of team, built from the blocks</li>
-    </ul>
-    <p>Each building block shows its configuration, which is the code that sets the feature up, and its result. Every result comes from a real run.</p>
+    <h2>Start here</h2>
+    <p>Click a building block to see how it's configured and the result from a real run.</p>
     <button class="go" data-go="${START}">Start with ${esc(byId[START].title.toLowerCase())} →</button>
     <p class="small">Built by Spencer Keith. <a href="${REPO}" target="_blank" rel="noopener">All the code is on GitHub ↗</a></p>`;
   wire();
