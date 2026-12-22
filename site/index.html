@@ -60,7 +60,7 @@
   pre .c { color:#a39d91; } pre .s { color:#f2b48a; }
   pre.out { background:#efece4; color:var(--ink); }
   .lab { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:16px 0 0; font-size:13px; font-weight:600; }
-  .lab small { font-weight:400; color:var(--mute); margin-left:6px; font-size:13px; } .lab code { font:400 12px ui-monospace, Menlo, monospace; color:var(--mute); }
+  .lab code { font:400 12px ui-monospace, Menlo, monospace; color:var(--mute); }
   .lab + pre, .lab + .video { margin-top:6px; }
   .small { color:var(--mute); font-size:13px; margin:12px 0 0; }
   #list { display:none; padding:4px 14px; }
@@ -340,7 +340,7 @@ function intro() {
       <li><b>${BLOCKS.length} building blocks</b>${built('block')}: what Kernel can do, one short script each, in the sections Kernel's docs use</li>
       <li><b>${CASES.length} use cases</b>${built('case')}: complete examples for a specific kind of team, built from the blocks</li>
     </ul>
-    <p>Each building block shows its configuration, which is the code that sets the feature up, and its result, which is what one run printed.</p>
+    <p>Each building block shows its configuration, which is the code that sets the feature up, and its result. Every result comes from a real run.</p>
     <button class="go" data-go="${START}">Start with ${esc(byId[START].title.toLowerCase())} →</button>
     <p class="small">Built by Spencer Keith. <a href="${REPO}" target="_blank" rel="noopener">All the code is on GitHub ↗</a></p>`;
   wire();
@@ -369,7 +369,7 @@ function select(id, quiet) {
   const buttons = card.querySelectorAll('.tabs button');
   const show = n => { const t = tabs[n]; buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === n));
     card.querySelector('#run').innerHTML = `<p class="lab"><span>Configuration</span>${t.run ? `<code title="How to run this one, from its folder">$ ${esc(t.run)}</code>` : ''}</p><pre tabindex="0" aria-label="Code">${paint(t.code)}</pre>
-      ${t.output || l.video ? `<p class="lab"><span>Result${t.output ? '<small>what one run printed</small>' : ''}</span></p>` : ''}${t.output ? `<pre class="out" aria-label="Output">${esc(t.output)}</pre>` : ''}`; };
+      ${t.output || l.video ? `<p class="lab"><span>Result</span></p>` : ''}${t.output ? `<pre class="out" aria-label="Output">${esc(t.output)}</pre>` : ''}`; };
   buttons.forEach((b, n) => b.onclick = () => show(n)); if (tabs.length) show(0);
   card.querySelector('#x').onclick = intro;
   card.querySelector('#prev').onclick = () => step(-1); card.querySelector('#next').onclick = () => step(1);
