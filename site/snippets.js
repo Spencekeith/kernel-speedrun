@@ -402,8 +402,23 @@ const SNIPPETS = {
     {
       "name": "the whole purchase",
       "code": "const FIELDS = [\n  { field: 'billing_name', selector: '#name' },\n  { field: 'number', selector: '#number' },\n  { field: 'expiration', format: 'MM/YY', selector: '#expiry' },\n  { field: 'cvc', selector: '#cvc' },\n] as const;\n\nconst result = await kernel.vaults.items.performOperation('card', {\n  id_or_name: vault.id, type: 'fill', browser_id: browser, page_url, fields: [...FIELDS],\n}, { maxRetries: 0 });",
-      "output": "found 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nwhat Kernel gives back about the card: {\"brand\":\"visa\",\"last4\":\"4242\"}\nfill: completed\nthe shop says: Order MOCK-25937 placed: $17.00, card ending 4242\nthe same card on example.com: refused (403 destination is not authorized; no fields were written. ...)\nvault deleted",
-      "run": "run.ts <site>"
+      "run": "run.ts <site>",
+      "output": "browser ... ready in 253 ms (headful)\nfound 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nwhat Kernel gives back about the card: {\"brand\":\"visa\",\"last4\":\"4242\"}\nfill: completed\nthe shop says: Order MOCK-5304 placed: $17.00, card ending 4242\nthe same card on example.com: refused (403 destination is not authorized; no fields were written. inspect the browser page and item state, fix the cause, then retry the fill; fill never submits the form)\nvault deleted",
+      "replay": {
+        "command": "run.ts <site>",
+        "date": "2026-12-22",
+        "from": 0,
+        "at": [
+          968,
+          2575,
+          3185,
+          3360,
+          13880,
+          14117,
+          15007,
+          15304
+        ]
+      }
     },
     {
       "name": "check the total and stop",

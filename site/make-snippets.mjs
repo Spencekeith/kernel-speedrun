@@ -56,7 +56,7 @@ const PICKS = {
     ['run.ts', [['policy: {', '},'], ['const lookup = await', 'const lookup = await'], ['await kernel.apiKeys.delete(key.id);', 'console.log(`use it again']], ['look up an API key']],
   ],
   payments: [
-    ['the whole purchase', [['const FIELDS', '] as const;'], ['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], ['fill: completed'], 'run.ts <site>'],
+    ['the whole purchase', [['const FIELDS', '] as const;'], ['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], { run: 'payments' }, 'run.ts <site>'],
     ['check the total and stop', [['const { products } = await callTool', 'const { products } = await callTool'], ['// Check the total on the page', "if (args.includes('--stop"]], { run: 'payments--stop-before-paying' }, 'run.ts <site> --stop-before-paying'],
   ],
 };
