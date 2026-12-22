@@ -87,6 +87,29 @@ It is slower and costs more than the script, so the example rubric only uses it 
 
 ## Output
 
+A run of the sample file with `--replay` printed this. Lines appear as each company finishes, so they are out of order.
+
+```
+Rubric: Kernel. Page picking: script. Deep dive: low confidence. Up to 6 pages per company.
+[1/15] dev@kay.ai: tier A, Portal agent, 3 pages, 3 quotes
+[3/15] dev@silnahealth.com: tier B, Portal agent, 3 pages, 2 quotes
+[2/15] dev@furtherai.com: tier A, Portal agent, 5 pages, 3 quotes
+[5/15] dev@lovable.dev: tier B, Volume platform, 6 pages, 2 quotes, deep dive 1 actions (1 quote the model cited did not match the page text and was dropped.)
+[7/15] dev@momentic.ai: tier A, Volume platform, 5 pages, 4 quotes
+[6/15] dev@replit.com: tier B, Volume platform, 9 pages, 4 quotes, deep dive 17 actions (B, Unknown, low confidence -> B, Volume platform, medium confidence)
+[8/15] dev@clay.com: tier B, Volume platform, 4 pages, 3 quotes
+[4/15] dev@tennr.com: tier B, Portal agent, 9 pages, 4 quotes, deep dive 20 actions (B, Portal agent, low confidence -> B, Portal agent, medium confidence)
+[9/15] dev@tryprofound.com: tier A, Volume platform, 6 pages, 3 quotes
+[11/15] dev@brex.com: tier C, Unknown, 7 pages, 6 quotes, deep dive 21 actions
+[10/15] dev@ramp.com: tier A, Portal agent, 7 pages, 4 quotes, deep dive 19 actions (C, Unknown, low confidence -> A, Portal agent, medium confidence)
+[12/15] dev@hebbia.com: tier C, Unknown, 8 pages, 2 quotes, deep dive 20 actions
+[15/15] someone@gmail.com: tier C, Unknown, 0 pages, 0 quotes (Personal email. Leave on self-serve, ask "What are you building?" at signup, and watch first-week usage.)
+[13/15] dev@linear.app: tier C, Not a fit, 5 pages, 0 quotes
+[14/15] dev@mailchimp.com: tier C, Not a fit, 5 pages, 3 quotes
+
+Wrote out/report.html, out/triage.csv and out/triage.md, plus recordings in out/replays. A: 5, B: 5, C: 5.
+```
+
 Everything lands in `out/`:
 
 - `report.html`: the table of accounts by tier. Click a row for the evidence and the draft reply.

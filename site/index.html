@@ -58,7 +58,8 @@
   .card .tabs button[aria-pressed=true] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
   pre { margin:12px 0 0; padding:12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.55 ui-monospace, Menlo, monospace; background:#23211e; color:#f1ede4; }
   pre .c { color:#a39d91; } pre .s { color:#f2b48a; }
-  pre.out { background:#efece4; color:var(--ink); }
+  pre.out { background:#efece4; color:var(--ink); } pre.wide { white-space:pre; overflow-x:auto; overflow-wrap:normal; }
+  .card .clips { margin-top:8px; }
   .lab { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:16px 0 0; font-size:13px; font-weight:600; }
   .lab code { font:400 12px ui-monospace, Menlo, monospace; color:var(--mute); }
   .lab + pre, .lab + .video { margin-top:6px; }
@@ -161,9 +162,17 @@ const BLOCKS = [
   { in: 'manage', id: 'api-keys', title: 'API keys', line: 'Make a key that can only use browsers, and see what happens when it tries anything else. Then use no key at all, from GitHub Actions.', features: ['keys', 'scopes', 'identity'], code: 'building-blocks/api-keys' },
 ];
 // Use cases. steps: [title, what happens, blocks it is made from]. asks: [question a customer asks, short answer].
+// clips: [name, path to a recording from one run, what it shows], with `shows` as the line above them. `run` is how to run it.
 const CASES = [
   { id: 'claim-status', world: 'claims', title: 'Claim status checks', label: 'Claim status', code: 'use-cases/claim-status',
     line: 'Check claim status on several payer portals at once, and say "not checked" instead of guessing. Runs against mock portals made for this project.',
+    run: 'npm run claims -- <site>',
+    shows: 'Three browsers ran at the same time, one for each mock portal. Each recording shows Kernel filling in the login from its vault, and the page that came back.',
+    clips: [
+      ['Mock payer A', 'media/claim-status-a.mp4', 'Mock payer A is the page the script expects. It reads all five claims.'],
+      ['Mock payer B', 'media/claim-status-b.mp4', 'Mock payer B has been redesigned, so the column headings are different. Claude says which column is which. One claim has a status the script doesn\'t know, so it is left for a person.'],
+      ['Mock payer C', 'media/claim-status-c.mp4', 'Mock payer C asks for a code from someone\'s phone after the password. The run stops there and reports its three claims as not checked.'],
+    ],
     steps: [
       ['Sign in to each portal', 'Kernel fills the login from a vault. Passwords stay out of the code and away from the model. Each browser can only reach its own portal.', ['logins', 'egress-allowlists']],
       ['Look up the claims', 'Each portal gets its own browser, and they run side by side. One failing doesn\'t stop the others.', ['browsers']],
@@ -179,6 +188,12 @@ const CASES = [
     ] },
   { id: 'signup-triage', world: 'signups', title: 'Signup triage', code: 'use-cases/signup-triage',
     line: 'Research each new signup\'s company from its website, sort it by fit and draft the first reply.',
+    run: 'npm run triage -- --replay',
+    shows: 'One run on the sample file: 15 signups from real company domains, used as stand-ins. A script reads each company\'s site, and an agent looks closer when the first read isn\'t sure.',
+    clips: [
+      ['A script reads the site', 'media/signup-triage-script.mp4', 'kay.ai. The script opens the homepage, the product page and the careers section. From those three pages the model put it in tier A.'],
+      ['An agent looks closer', 'media/signup-triage-agent.mp4', 'ramp.com. The first read wasn\'t sure and gave tier C. The agent went to the company\'s engineering blog and found a post about its browser automation, and the tier changed to A.'],
+    ],
     steps: [
       ['Sort the email', 'Personal addresses go straight to self-serve. Only company domains are researched.', []],
       ['Read the company site', 'A script reads the homepage and a handful of other pages. If the site returns nothing, it tries once more in stealth mode.', ['browsers', 'site-access']],
@@ -329,18 +344,11 @@ let current = null;
 const kin = id => [...byId[id].uses, ...usedIn(id).map(c => c.id)]; // the blocks a use case is made from, or the use cases a block is in
 const mark = (id, on) => { svg.classList.toggle('picked', on && byId[id].kind === 'case'); kin(id).forEach(k => nodes[k].classList.toggle('kin', on)); nodes[id].classList.toggle('sel', on); list.querySelector(`tr[data-id="${id}"]`)?.classList.toggle('sel', on); };
 const wire = () => card.querySelectorAll('[data-go]').forEach(b => b.onclick = () => select(b.dataset.go));
-const built = kind => { const all = NODES.filter(l => l.kind === kind), n = all.filter(l => l.built).length; return n === all.length ? '' : ` (${n} built so far)`; };
 function intro() {
   if (current) mark(current, false); current = null;
   card.innerHTML = `
-    <div class="crumb"><span>Start here</span></div>
-    <h2>What this is</h2>
-    <p>Kernel runs browsers in the cloud for AI agents. These are demos of what you can do with it. There are two kinds:</p>
-    <ul>
-      <li><b>${BLOCKS.length} building blocks</b>${built('block')}: what Kernel can do, one short script each, in the sections Kernel's docs use</li>
-      <li><b>${CASES.length} use cases</b>${built('case')}: complete examples for a specific kind of team, built from the blocks</li>
-    </ul>
-    <p>Each building block shows its configuration, which is the code that sets the feature up, and its result. Every result comes from a real run.</p>
+    <h2>Start here</h2>
+    <p>Click a building block to see how it's configured and the result from a real run.</p>
     <button class="go" data-go="${START}">Start with ${esc(byId[START].title.toLowerCase())} →</button>
     <p class="small">Built by Spencer Keith. <a href="${REPO}" target="_blank" rel="noopener">All the code is on GitHub ↗</a></p>`;
   wire();
@@ -360,17 +368,29 @@ function select(id, quiet) {
     <p>${esc(l.line)}</p>
     ${tabs.length > 1 ? `<div class="tabs" role="group" aria-label="Ways to run it">${tabs.map(t => `<button>${esc(t.name)}</button>`).join('')}</div>` : ''}<div id="run"></div>
     ${l.video ? `<video class="video" src="${esc(l.video[0])}" controls muted loop playsinline ${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : 'autoplay'} preload="metadata" aria-label="${esc(l.video[1])}"></video><p class="small cap">${esc(l.video[1])}</p>` : ''}
-    ${l.steps ? `<ol>${l.steps.map(([title, what, uses]) => `<li><b>${esc(title)}.</b> ${esc(what)}${uses.length ? `<br>${links(uses)}` : ''}</li>`).join('')}</ol>` : ''}
+    ${l.clips ? `<p class="lab"><span>Result</span>${l.run ? `<code title="How to run it, from its folder">$ ${esc(l.run)}</code>` : ''}</p><p class="small cap">${esc(l.shows)}</p>
+      <div class="tabs clips" role="group" aria-label="Recordings">${l.clips.map(c => `<button>${esc(c[0])}</button>`).join('')}</div>
+      <video class="video clip" controls muted playsinline preload="metadata"></video><p class="small cap" id="says"></p>` : ''}
+    ${RESULTS[id] ? `${l.clips ? '' : '<p class="lab"><span>Result</span></p>'}<pre class="out wide" tabindex="0" aria-label="Output">${esc(RESULTS[id])}</pre>` : ''}
+    ${l.steps ? `${l.clips ? '<p class="lab"><span>How it works</span></p>' : ''}<ol>${l.steps.map(([title, what, uses]) => `<li><b>${esc(title)}.</b> ${esc(what)}${uses.length ? `<br>${links(uses)}` : ''}</li>`).join('')}</ol>` : ''}
     ${l.asks ? l.asks.map(([q, a]) => `<p><b>${esc(q)}</b> ${esc(a)}</p>`).join('') : ''}
     ${l.features ? `<p class="small">Kernel docs: ${l.features.map(k => { const [name, what, page] = FEATURES[k]; return `<a href="${DOCS + page}" title="${esc(what)}" target="_blank" rel="noopener">${esc(name)}</a>`; }).join(', ')}</p>` : ''}
     ${where.length ? `<p class="small">Used in ${links(where)}</p>` : ''}
     ${l.code ? `<p class="small"><a href="${REPO}/tree/main/${esc(l.code)}" target="_blank" rel="noopener">The full code on GitHub ↗</a></p>` : ''}
     <div class="nav"><button id="prev" ${i ? '' : 'disabled'}>← Back</button><button id="next" ${i < NODES.length - 1 ? '' : 'disabled'}>Next →</button></div>`;
-  const buttons = card.querySelectorAll('.tabs button');
+  const buttons = card.querySelectorAll('.tabs:not(.clips) button');
   const show = n => { const t = tabs[n]; buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === n));
     card.querySelector('#run').innerHTML = `<p class="lab"><span>Configuration</span>${t.run ? `<code title="How to run this one, from its folder">$ ${esc(t.run)}</code>` : ''}</p><pre tabindex="0" aria-label="Code">${paint(t.code)}</pre>
       ${t.output || l.video ? `<p class="lab"><span>Result</span></p>` : ''}${t.output ? `<pre class="out" aria-label="Output">${esc(t.output)}</pre>` : ''}`; };
   buttons.forEach((b, n) => b.onclick = () => show(n)); if (tabs.length) show(0);
+  // Recordings play one after another. Each ends just after its result appears, so the last frame is held before the next starts.
+  const clip = card.querySelector('.clip'), clipTabs = card.querySelectorAll('.clips button'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let hold;
+  const play = n => { clearTimeout(hold); const [, src, says] = l.clips[n]; clipTabs.forEach((b, j) => b.setAttribute('aria-pressed', j === n));
+    clip.src = src; clip.setAttribute('aria-label', says); card.querySelector('#says').textContent = says;
+    clip.onended = () => { if (!still) hold = setTimeout(() => clip.isConnected && play((n + 1) % l.clips.length), 4000); };
+    if (!still) clip.play().catch(() => {}); };
+  if (clip) { clipTabs.forEach((b, n) => b.onclick = () => play(n)); play(0); }
   card.querySelector('#x').onclick = intro;
   card.querySelector('#prev').onclick = () => step(-1); card.querySelector('#next').onclick = () => step(1);
   wire();
