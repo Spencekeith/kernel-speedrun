@@ -3,20 +3,21 @@
 //   node site/make-snippets.mjs --check   fails if snippets.js is out of date
 import { readFile, writeFile } from 'node:fs/promises';
 
-// One entry per tab: [tab name, code, output].
+// One entry per tab: [tab name, code, output, how to run it].
+// The tab name says what this way of running it shows. The last part is only for blocks with flags.
 // code: [first line starts with, last line starts with] for each piece, from the block's run.ts,
 // or from lib/kernel.ts if 'lib' comes after them.
 // output: [some text from the sample output, first line, last line] from the block's README. The lines are optional.
 const PICKS = {
   browsers: [
-    ['run.ts', [['const res = await kernel.browsers.playwright.execute', '});']], ['$ run.ts\n']],
-    ['--cdp', [['const remote = await chromium.connectOverCDP', "await page.goto(url"]], ['$ run.ts --cdp']],
-    ['--headless', [['const browser = await kernel.browsers.create', '});', 'lib']], ['$ run.ts --headless']],
-    ['--replay', [['const browser = await kernel.browsers.create', '});', 'lib'], ['await kernel.browsers.replays.stop', 'const video', 'lib']], ['$ run.ts --replay']],
+    ['next to the browser', [['const res = await kernel.browsers.playwright.execute', '});']], ['$ run.ts\n'], 'run.ts'],
+    ['over CDP', [['const remote = await chromium.connectOverCDP', "await page.goto(url"]], ['$ run.ts --cdp'], 'run.ts --cdp'],
+    ['headless', [['const browser = await kernel.browsers.create', '});', 'lib']], ['$ run.ts --headless'], 'run.ts --headless'],
+    ['record a replay', [['const browser = await kernel.browsers.create', '});', 'lib'], ['await kernel.browsers.replays.stop', 'const video', 'lib']], ['$ run.ts --replay'], 'run.ts --replay'],
   ],
   'site-access': [
-    ['run.ts', [['// `auto` means', "withBrowser(kernel, { block: 'site-access', create: { challenge"], ["withBrowser(kernel, { block: 'site-access', create: { extensions", "withBrowser(kernel, { block: 'site-access', create: { extensions"]], ['where the site sees']],
-    ['--challenge', [['create: {', '},'], ['// Nothing here touches', '}'], ['const reply = await', '`) as string;']], ['captcha_solve_result']],
+    ['proxy and signed requests', [['// `auto` means', "withBrowser(kernel, { block: 'site-access', create: { challenge"], ["withBrowser(kernel, { block: 'site-access', create: { extensions", "withBrowser(kernel, { block: 'site-access', create: { extensions"]], ['where the site sees'], 'run.ts <site>'],
+    ['solve a CAPTCHA', [['create: {', '},'], ['// Nothing here touches', '}'], ['const reply = await', '`) as string;']], ['captcha_solve_result'], 'run.ts --challenge'],
   ],
   'egress-allowlists': [
     ['run.ts', [['create: allowedHosts', 'create: allowedHosts'], ["results['page sends data", '`);'], ["results['script sends", "results['script sends"]], ['no allowlist  portal only']],
@@ -32,8 +33,8 @@ const PICKS = {
     ['run.ts', [['const browser = await kernel.browsers.create', '});', 'lib'], ['const watch = await', 'const watch = await'], ['async function waitForPerson', '}']]],
   ],
   telemetry: [
-    ['run.ts', [['telemetry: { browser:', 'telemetry: { browser:'], ['for await (const { event }', 'for await (const { event }']], ['what telemetry shows:']],
-    ['--history', [['const { groups } = await', '});']], ['runs in the last 30 days']],
+    ['a failed run', [['telemetry: { browser:', 'telemetry: { browser:'], ['for await (const { event }', 'for await (const { event }']], ['what telemetry shows:'], 'run.ts <site>'],
+    ['results over 30 days', [['const { groups } = await', '});']], ['runs in the last 30 days'], 'run.ts --history'],
   ],
   'browser-pools': [
     ['create or acquire', [['await kernel.browserPools.create', 'await kernel.browserPools.create'], ['const fresh = await', 'const fresh = await'], ['const browser = await kernel.browserPools.acquire', 'const browser = await kernel.browserPools.acquire']], ['reuse: true ->', 'create a browser:', 'acquire from the pool:']],
@@ -53,8 +54,8 @@ const PICKS = {
     ['run.ts', [['policy: {', '},'], ['const lookup = await', 'const lookup = await'], ['await kernel.apiKeys.delete(key.id);', 'console.log(`use it again']], ['look up an API key']],
   ],
   payments: [
-    ['run.ts', [['const FIELDS', '] as const;'], ['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], ['fill: completed']],
-    ['--stop-before-paying', [['const { products } = await callTool', 'const { products } = await callTool'], ['// Check the total on the page', "if (args.includes('--stop"]], ['stopping before paying']],
+    ['the whole purchase', [['const FIELDS', '] as const;'], ['const result = await kernel.vaults.items.performOperation', '}, { maxRetries: 0 });']], ['fill: completed'], 'run.ts <site>'],
+    ['check the total and stop', [['const { products } = await callTool', 'const { products } = await callTool'], ['// Check the total on the page', "if (args.includes('--stop"]], ['stopping before paying'], 'run.ts <site> --stop-before-paying'],
   ],
 };
 
@@ -74,14 +75,14 @@ for (const [id, tabs] of Object.entries(PICKS)) {
   const source = (await readFile(new URL(`${id}/run.ts`, blocks), 'utf8')).split('\n');
   const readme = await readFile(new URL(`${id}/README.md`, blocks), 'utf8');
   const fences = [...readme.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)].filter((m) => !m[1]).map((m) => m[2]);
-  snippets[id] = tabs.map(([name, pieces, sample]) => {
+  snippets[id] = tabs.map(([name, pieces, sample, run]) => {
     const code = pieces.map(([first, last, from]) => cut(from === 'lib' ? lib : source, first, last, id)).join('\n\n');
     if (!sample) return { name, code };
     const [text, first, last] = sample;
     const fence = fences.find((f) => f.includes(text));
     if (!fence) throw new Error(`${id}: no sample output in the README contains "${text}"`);
     const output = first ? cut(fence.split('\n'), first, last, id) : fence.replace(/^\$ run\.ts.*\n/, '');
-    return { name, code, output };
+    return run ? { name, code, output, run } : { name, code, output };
   });
 }
 

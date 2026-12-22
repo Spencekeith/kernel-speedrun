@@ -2,36 +2,42 @@
 const SNIPPETS = {
   "browsers": [
     {
-      "name": "run.ts",
+      "name": "next to the browser",
       "code": "const res = await kernel.browsers.playwright.execute(browser.session_id, {\n  code: `\n    await page.goto(${JSON.stringify(url)}, { waitUntil: 'domcontentloaded' });\n    return { title: await page.title(), url: page.url() };\n  `,\n  timeout_sec: 60,\n});",
-      "output": "browser ... ready in 349 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 937 ms"
+      "output": "browser ... ready in 349 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 937 ms",
+      "run": "run.ts"
     },
     {
-      "name": "--cdp",
+      "name": "over CDP",
       "code": "const remote = await chromium.connectOverCDP(browser.cdp_ws_url);\nconst context = remote.contexts()[0] ?? (await remote.newContext());\nconst page = context.pages()[0] ?? (await context.newPage());\nawait page.goto(url, { waitUntil: 'domcontentloaded' });",
-      "output": "browser ... ready in 321 ms (headful)\n[cdp from this machine] Example Domain (https://example.com/) in 636 ms"
+      "output": "browser ... ready in 321 ms (headful)\n[cdp from this machine] Example Domain (https://example.com/) in 636 ms",
+      "run": "run.ts --cdp"
     },
     {
-      "name": "--headless",
+      "name": "headless",
       "code": "const browser = await kernel.browsers.create({\n  headless: opts.headless ?? false,\n  start_replay: opts.replay ?? false,\n  timeout_seconds: opts.timeoutSeconds ?? 300,\n  tags: { app: 'kernel-speedrun', block: opts.block },\n  ...opts.create,\n});",
-      "output": "browser ... ready in 365 ms (headless)\n[playwright next to the browser] Example Domain (https://example.com/) in 1035 ms"
+      "output": "browser ... ready in 365 ms (headless)\n[playwright next to the browser] Example Domain (https://example.com/) in 1035 ms",
+      "run": "run.ts --headless"
     },
     {
-      "name": "--replay",
+      "name": "record a replay",
       "code": "const browser = await kernel.browsers.create({\n  headless: opts.headless ?? false,\n  start_replay: opts.replay ?? false,\n  timeout_seconds: opts.timeoutSeconds ?? 300,\n  tags: { app: 'kernel-speedrun', block: opts.block },\n  ...opts.create,\n});\n\nawait kernel.browsers.replays.stop(replayId, { id_or_name: browser.session_id });\nconst video = await kernel.browsers.replays.download(replayId, { id_or_name: browser.session_id });",
-      "output": "browser ... ready in 730 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 1121 ms\nreplay: replays/browsers-2026-12-20T00-20-13-135Z.mp4"
+      "output": "browser ... ready in 730 ms (headful)\n[playwright next to the browser] Example Domain (https://example.com/) in 1121 ms\nreplay: replays/browsers-2026-12-20T00-20-13-135Z.mp4",
+      "run": "run.ts --replay"
     }
   ],
   "site-access": [
     {
-      "name": "run.ts",
+      "name": "proxy and signed requests",
       "code": "// `auto` means Kernel's managed proxy, but only while challenge handling is on. Otherwise it means no proxy.\nwithBrowser(kernel, { block: 'site-access', create: { challenge_handling: { enabled: true }, proxy: { mode: 'auto' } } },\n\nwithBrowser(kernel, { block: 'site-access', create: { extensions: [{ name: EXTENSION }] } },",
-      "output": "where the site sees the browser connecting from\n  no proxy:         152.236.x.x, owned by LATITUDE-SH - Latitude.sh, US\n  Kernel's proxy:   204.242.x.x, owned by RCN-AS - RCN, US\n\nwhat Cloudflare's test page says about the request\n  ordinary browser: Your browser does not support HTTP Message Signatures\n  signed requests:  You successfully authenticated as owning the test public key"
+      "output": "where the site sees the browser connecting from\n  no proxy:         152.236.x.x, owned by LATITUDE-SH - Latitude.sh, US\n  Kernel's proxy:   204.242.x.x, owned by RCN-AS - RCN, US\n\nwhat Cloudflare's test page says about the request\n  ordinary browser: Your browser does not support HTTP Message Signatures\n  signed requests:  You successfully authenticated as owning the test public key",
+      "run": "run.ts <site>"
     },
     {
-      "name": "--challenge",
+      "name": "solve a CAPTCHA",
       "code": "create: {\n  challenge_handling: { enabled: true },\n  proxy: { mode: 'auto' },\n  telemetry: { browser: { captcha: { enabled: true } } }, // reports what the solver did\n},\n\n// Nothing here touches the CAPTCHA. Kernel's solver works on its own, so the script only waits for the answer.\nconst deadline = Date.now() + CAPTCHA_WAIT * 1000;\nlet solved = false;\nwhile (!solved && Date.now() < deadline) {\n  await new Promise((r) => setTimeout(r, 2000));\n  solved = Boolean(await run(id, `return page.locator('#g-recaptcha-response').inputValue()`));\n}\n\nconst reply = await run(id, `\n  await page.click('#recaptcha-demo-submit');\n  await page.waitForLoadState();\n  return page.innerText('body');\n`) as string;",
-      "output": "captcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.2 s\nthe site says: Verification Success... Hooray!"
+      "output": "captcha_solve_result: success after 1.1 s\ncaptcha_solve_result: success after 1.2 s\nthe site says: Verification Success... Hooray!",
+      "run": "run.ts --challenge"
     }
   ],
   "egress-allowlists": [
@@ -68,14 +74,16 @@ const SNIPPETS = {
   ],
   "telemetry": [
     {
-      "name": "run.ts",
+      "name": "a failed run",
       "code": "telemetry: { browser: { page: { enabled: true }, system: { enabled: true } } },\n\nfor await (const { event } of kernel.browsers.telemetry.events(sessionId, { since: since.toISOString(), limit: 100 })) {",
-      "output": "old password: failed\n  what the script knew: locator.waitFor: Timeout 8000ms exceeded.\n  what telemetry shows:\n    /mock-portal\n    /mock-portal?error=1"
+      "output": "old password: failed\n  what the script knew: locator.waitFor: Timeout 8000ms exceeded.\n  what telemetry shows:\n    /mock-portal\n    /mock-portal?error=1",
+      "run": "run.ts <site>"
     },
     {
-      "name": "--history",
+      "name": "results over 30 days",
       "code": "const { groups } = await kernel.reports.query({\n  type: 'task.result',\n  task_filter: { metadata: LABEL },\n  group_by: ['data.result'],\n  aggregate: { operation: 'count_distinct', field: 'task_id' },\n  occurred_after: new Date(now - 30 * DAY).toISOString(),\n  occurred_before: new Date(now).toISOString(),\n});",
-      "output": "runs in the last 30 days, by result (new reports take about 75 minutes to show up)\n  failed: 1\n  succeeded: 1"
+      "output": "runs in the last 30 days, by result (new reports take about 75 minutes to show up)\n  failed: 1\n  succeeded: 1",
+      "run": "run.ts --history"
     }
   ],
   "browser-pools": [
@@ -125,14 +133,16 @@ const SNIPPETS = {
   ],
   "payments": [
     {
-      "name": "run.ts",
+      "name": "the whole purchase",
       "code": "const FIELDS = [\n  { field: 'billing_name', selector: '#name' },\n  { field: 'number', selector: '#number' },\n  { field: 'expiration', format: 'MM/YY', selector: '#expiry' },\n  { field: 'cvc', selector: '#cvc' },\n] as const;\n\nconst result = await kernel.vaults.items.performOperation('card', {\n  id_or_name: vault.id, type: 'fill', browser_id: browser, page_url, fields: [...FIELDS],\n}, { maxRetries: 0 });",
-      "output": "found 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nwhat Kernel gives back about the card: {\"brand\":\"visa\",\"last4\":\"4242\"}\nfill: completed\nthe shop says: Order MOCK-25937 placed: $17.00, card ending 4242\nthe same card on example.com: refused (403 destination is not authorized; no fields were written. ...)\nvault deleted"
+      "output": "found 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nwhat Kernel gives back about the card: {\"brand\":\"visa\",\"last4\":\"4242\"}\nfill: completed\nthe shop says: Order MOCK-25937 placed: $17.00, card ending 4242\nthe same card on example.com: refused (403 destination is not authorized; no fields were written. ...)\nvault deleted",
+      "run": "run.ts <site>"
     },
     {
-      "name": "--stop-before-paying",
+      "name": "check the total and stop",
       "code": "const { products } = await callTool(browser, 'search_products', { query: WANT }) as { products: { id: string; name: string; cents: number }[] };\n\n// Check the total on the page itself, not what the tool said, before there is a card to spend.\nconst cents = Number(await run(browser, `return page.locator('#total').getAttribute('data-cents')`));\nif (!(cents > 0 && cents <= MAX_CENTS)) throw new Error(`The total is ${dollars(cents)}. The limit is ${dollars(MAX_CENTS)}.`);\nconsole.log(`total with shipping: ${dollars(cents)}, under the ${dollars(MAX_CENTS)} limit`);\nif (args.includes('--stop-before-paying')) return console.log('stopping before paying');",
-      "output": "found 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nstopping before paying\nvault deleted"
+      "output": "found 2, cheapest: Lined notebook, $12.00\ntotal with shipping: $17.00, under the $20.00 limit\nstopping before paying\nvault deleted",
+      "run": "run.ts <site> --stop-before-paying"
     }
   ]
 };
